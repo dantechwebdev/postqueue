@@ -50,6 +50,9 @@ def fake_creds(testcase, *platforms):
     for platform in platforms:
         env[f"{platform.upper()}_CLIENT_ID"] = "test-id"
         env[f"{platform.upper()}_CLIENT_SECRET"] = "test-secret"
+        # Adapter behavior tests model an app whose publishing approval has
+        # been granted. Approval-gate tests set their own explicit status.
+        env[f"{platform.upper()}_APPROVAL"] = "approved"
     patcher = patch.dict(os.environ, env)
     patcher.start(); testcase.addCleanup(patcher.stop)
 
