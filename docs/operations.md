@@ -107,3 +107,25 @@ that anything under it is fetchable by URL.
 - **Billing webhook failures**: unprocessed BillingEvents in `ops_report`;
   Stripe retries automatically; handler errors roll back the idempotency
   record so retries reprocess. Never grant plans manually from a redirect.
+
+
+## Meta Graph API version
+
+All Facebook Login dialog, token, Page, and Instagram Graph API calls use the
+single `META_GRAPH_API_VERSION` setting (default `v26.0`). Pin this to a
+currently supported version in production and verify the Facebook Pages and
+Instagram publishing flows against the exact version before changing it.
+Do not scatter version literals through adapters.
+
+## Docker production deployment
+
+The Compose stack deliberately runs with `ENVIRONMENT=production`. Before
+starting it, configure a public HTTPS `SITE_URL`, real allowed hostnames,
+a URL-safe random Postgres password, Django secret, Fernet token-encryption
+key, SMTP credentials and sender address. Generate the database password
+with `openssl rand -hex 32` so it can safely appear in the PostgreSQL URL.
+The web service waits for Postgres health and applies migrations; the worker
+waits for the web health check so it does not race database migrations.
+Both services receive the same platform, billing, email, database and
+encryption configuration. Put a TLS reverse proxy in front of port 8000 and
+set `CSRF_TRUSTED_ORIGINS` to the public HTTPS origin.

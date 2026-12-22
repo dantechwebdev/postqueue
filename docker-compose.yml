@@ -1,34 +1,96 @@
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_DB: postqueue
       POSTGRES_USER: postqueue
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
-    volumes: ["pgdata:/var/lib/postgresql/data"]
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a URL-safe POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postqueue -d postqueue"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   web:
     build: .
+    restart: unless-stopped
     command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120"
-    environment:
+    environment: &app_environment
+      ENVIRONMENT: production
       DJANGO_DEBUG: "false"
-      DATABASE_URL: postgres://postqueue:${POSTGRES_PASSWORD:-change-me}@db:5432/postqueue
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?set DJANGO_ALLOWED_HOSTS}
+      DATABASE_URL: postgres://postqueue:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/postqueue
       TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?set TOKEN_ENCRYPTION_KEY}
-      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost}
-      SITE_URL: ${SITE_URL:-http://localhost:8000}
+      SITE_URL: ${SITE_URL:?set public HTTPS SITE_URL}
+      META_GRAPH_API_VERSION: ${META_GRAPH_API_VERSION:-v26.0}
       MOCK_PUBLISHING: "false"
-    ports: ["8000:8000"]
-    volumes: ["media:/app/media"]
-    depends_on: [db]
+      BILLING_DEV_MODE: "false"
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PRICE_STARTER: ${STRIPE_PRICE_STARTER:-}
+      STRIPE_PRICE_PROFESSIONAL: ${STRIPE_PRICE_PROFESSIONAL:-}
+      TIKTOK_CLIENT_ID: ${TIKTOK_CLIENT_ID:-}
+      TIKTOK_CLIENT_SECRET: ${TIKTOK_CLIENT_SECRET:-}
+      TIKTOK_APPROVAL: ${TIKTOK_APPROVAL:-awaiting}
+      FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID:-}
+      FACEBOOK_CLIENT_SECRET: ${FACEBOOK_CLIENT_SECRET:-}
+      FACEBOOK_APPROVAL: ${FACEBOOK_APPROVAL:-awaiting}
+      INSTAGRAM_CLIENT_ID: ${INSTAGRAM_CLIENT_ID:-}
+      INSTAGRAM_CLIENT_SECRET: ${INSTAGRAM_CLIENT_SECRET:-}
+      INSTAGRAM_APPROVAL: ${INSTAGRAM_APPROVAL:-awaiting}
+      YOUTUBE_CLIENT_ID: ${YOUTUBE_CLIENT_ID:-}
+      YOUTUBE_CLIENT_SECRET: ${YOUTUBE_CLIENT_SECRET:-}
+      YOUTUBE_APPROVAL: ${YOUTUBE_APPROVAL:-awaiting}
+      YOUTUBE_PRIVACY: ${YOUTUBE_PRIVACY:-public}
+      X_CLIENT_ID: ${X_CLIENT_ID:-}
+      X_CLIENT_SECRET: ${X_CLIENT_SECRET:-}
+      X_APPROVAL: ${X_APPROVAL:-awaiting}
+      LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
+      LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
+      LINKEDIN_APPROVAL: ${LINKEDIN_APPROVAL:-awaiting}
+      PUBLIC_MEDIA_BASE_URL: ${PUBLIC_MEDIA_BASE_URL:-}
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-django.core.mail.backends.smtp.EmailBackend}
+      EMAIL_HOST: ${EMAIL_HOST:?set EMAIL_HOST}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:?set EMAIL_HOST_PASSWORD}
+      EMAIL_USE_TLS: ${EMAIL_USE_TLS:-true}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:?set DEFAULT_FROM_EMAIL}
+      TRUST_PROXY_HEADERS: "true"
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:?set CSRF_TRUSTED_ORIGINS}
+      SECURE_SSL_REDIRECT: "true"
+      SESSION_COOKIE_SECURE: "true"
+      CSRF_COOKIE_SECURE: "true"
+    ports:
+      - "8000:8000"
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/', headers={'X-Forwarded-Proto':'https'}), timeout=5).read()"]
+      interval: 15s
+      timeout: 8s
+      retries: 10
+      start_period: 30s
+
   worker:
     build: .
+    restart: unless-stopped
     command: python manage.py run_worker --poll-seconds 30
-    environment:
-      DJANGO_DEBUG: "false"
-      DATABASE_URL: postgres://postqueue:${POSTGRES_PASSWORD:-change-me}@db:5432/postqueue
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
-      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?set TOKEN_ENCRYPTION_KEY}
-      MOCK_PUBLISHING: "false"
-    volumes: ["media:/app/media"]
-    depends_on: [db, web]
-volumes: {pgdata: {}, media: {}}
+    environment: *app_environment
+    volumes:
+      - media:/app/media
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  media:

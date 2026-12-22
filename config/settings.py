@@ -60,6 +60,7 @@ EMAIL_HOST_USER=os.environ.get("EMAIL_HOST_USER",""); EMAIL_HOST_PASSWORD=os.env
 EMAIL_USE_TLS=env_bool("EMAIL_USE_TLS", True)
 DEFAULT_FROM_EMAIL=os.environ.get("DEFAULT_FROM_EMAIL","no-reply@example.com")
 SITE_URL=os.environ.get("SITE_URL","http://127.0.0.1:8000").rstrip("/")
+META_GRAPH_API_VERSION=os.environ.get("META_GRAPH_API_VERSION","v26.0").strip()
 # Behind an HTTPS reverse proxy / tunnel (Cloudflare, nginx, platform router):
 # set TRUST_PROXY_HEADERS=true and CSRF_TRUSTED_ORIGINS=https://your-domain
 if env_bool("TRUST_PROXY_HEADERS", False):
@@ -136,6 +137,12 @@ if IS_PRODUCTION and "test" not in sys.argv:
         _problems.append("TOKEN_ENCRYPTION_KEY (dedicated Fernet key) is required")
     if not SITE_URL.startswith("https://"):
         _problems.append("SITE_URL must start with https://")
+    if not os.environ.get("DATABASE_URL"):
+        _problems.append("DATABASE_URL must be explicitly configured for production")
+    if EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend" or not EMAIL_HOST:
+        _problems.append("Production email delivery must use a configured SMTP or provider backend")
+    if not DEFAULT_FROM_EMAIL or DEFAULT_FROM_EMAIL.endswith("@example.com"):
+        _problems.append("DEFAULT_FROM_EMAIL must be a real sender address")
     if "postgresql" not in DATABASES["default"]["ENGINE"]:
         _problems.append("DATABASE_URL must point at PostgreSQL")
     if MOCK_PUBLISHING: _problems.append("MOCK_PUBLISHING must be false")

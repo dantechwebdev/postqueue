@@ -16,6 +16,9 @@ from dataclasses import dataclass, field
 from django.conf import settings
 from .crypto import decrypt_token
 
+# Keep every Meta OAuth and Graph API request on one reviewed, supported version.
+META_GRAPH_API_VERSION = os.environ.get("META_GRAPH_API_VERSION", "v26.0").strip()
+
 # Normalized publishing outcomes. The worker's retry policy is driven by
 # `outcome`, never by guessing from exception text:
 #   published   platform confirmed the post is live
@@ -148,6 +151,9 @@ class BaseAdapter:
         if self.approval()=="restricted": return "publishing_restricted"
         if self.approval()!="approved": return "awaiting_approval"
         return "publishing_enabled"
+    def can_publish_without_approval(self, post):
+        """Explicit opt-in for narrowly permitted unaudited platform workflows."""
+        return False
     def redirect_uri(self):
         return f"{settings.SITE_URL}/accounts/oauth/{self.platform}/callback/"
     uses_pkce=False
@@ -283,6 +289,15 @@ class TikTokAdapter(BaseAdapter):
                 "duet_disabled":bool(data.get("duet_disabled")),
                 "stitch_disabled":bool(data.get("stitch_disabled")),
                 "max_video_post_duration_sec":data.get("max_video_post_duration_sec")}
+    def can_publish_without_approval(self, post):
+        # TikTok's unaudited Direct Post clients are limited to creator-private
+        # SELF_ONLY posts. This exception never applies to restricted apps.
+        return (self.approval() == "awaiting"
+                and post.tiktok_privacy_level == "SELF_ONLY"
+                and not post.tiktok_brand_content
+                and not post.tiktok_brand_organic
+                and not self.validate_post_settings(post))
+
     def validate_post_settings(self, post):
         """Content Sharing Guidelines checks. Returns error string or ''."""
         if not post.tiktok_privacy_level:
@@ -376,7 +391,7 @@ def fetch_meta_pages(user_access_token):
     token and linked Instagram Business/Creator account (if any).
     Used by the Page/IG selection step after Meta OAuth."""
     fields="id,name,access_token,tasks,instagram_business_account{id,username}"
-    url=("https://graph.facebook.com/v21.0/me/accounts?limit=100&fields="
+    url=(f"https://graph.facebook.com/{META_GRAPH_API_VERSION}/me/accounts?limit=100&fields="
          +urllib.parse.quote(fields,safe=",{}")
          +"&access_token="+urllib.parse.quote(user_access_token))
     status,payload=_http("GET",url)
@@ -392,7 +407,7 @@ def fetch_meta_pages(user_access_token):
 def verify_facebook_page(page_id, page_access_token):
     """Confirm the token really belongs to this Page (never trust a user id
     as a Page id). Returns page dict or raises PublishError."""
-    url=("https://graph.facebook.com/v21.0/"+urllib.parse.quote(str(page_id))
+    url=(f"https://graph.facebook.com/{META_GRAPH_API_VERSION}/"+urllib.parse.quote(str(page_id))
          +"?fields=id,name&access_token="+urllib.parse.quote(page_access_token))
     status,payload=_http("GET",url)
     if str(payload.get("id","")) != str(page_id):
@@ -403,7 +418,7 @@ def verify_facebook_page(page_id, page_access_token):
 def verify_instagram_account(ig_id, page_access_token):
     """Confirm the IG account exists, is reachable with the Page token, and
     (when Graph reports it) is a Business/Creator account."""
-    url=("https://graph.facebook.com/v21.0/"+urllib.parse.quote(str(ig_id))
+    url=(f"https://graph.facebook.com/{META_GRAPH_API_VERSION}/"+urllib.parse.quote(str(ig_id))
          +"?fields=id,username,name,account_type&access_token="
          +urllib.parse.quote(page_access_token))
     status,payload=_http("GET",url)
@@ -423,7 +438,7 @@ def exchange_meta_long_lived(adapter, short_token):
     """Best-effort fb_exchange_token so Page tokens derived from it are
     long-lived. Returns (token, expires_in) or the original on failure."""
     try:
-        url=("https://graph.facebook.com/v21.0/oauth/access_token"
+        url=(f"https://graph.facebook.com/{META_GRAPH_API_VERSION}/oauth/access_token"
              "?grant_type=fb_exchange_token"
              f"&client_id={urllib.parse.quote(adapter.client_id())}"
              f"&client_secret={urllib.parse.quote(adapter.client_secret())}"
@@ -437,9 +452,9 @@ def exchange_meta_long_lived(adapter, short_token):
 
 class FacebookAdapter(BaseAdapter):
     platform="facebook"; name="Facebook Page"
-    authorize_url="https://www.facebook.com/v21.0/dialog/oauth"
-    token_url="https://graph.facebook.com/v21.0/oauth/access_token"
-    profile_url="https://graph.facebook.com/v21.0/me?fields=id,name"
+    authorize_url=f"https://www.facebook.com/{META_GRAPH_API_VERSION}/dialog/oauth"
+    token_url=f"https://graph.facebook.com/{META_GRAPH_API_VERSION}/oauth/access_token"
+    profile_url=f"https://graph.facebook.com/{META_GRAPH_API_VERSION}/me?fields=id,name"
     scopes=["pages_manage_posts","pages_read_engagement","pages_show_list"]
     capabilities={"video":True,"image":True,"text":True}
     restrictions="Requires Meta app review for pages_manage_posts. Publishing targets a Page (external_id = Page ID, token = Page access token)."
@@ -447,7 +462,7 @@ class FacebookAdapter(BaseAdapter):
     def fetch_pages(self, user_access_token): return fetch_meta_pages(user_access_token)
     def publish(self, post):
         token=self.access_token(post.account); page=post.account.external_id
-        base=f"https://graph.facebook.com/v21.0/{page}"
+        base=f"https://graph.facebook.com/{META_GRAPH_API_VERSION}/{page}"
         if post.draft.kind=="text":
             status,payload=_http("POST",base+"/feed",data={"message":post.effective_caption,"access_token":token},ambiguous_on_network=True)
         else:
@@ -463,9 +478,9 @@ class FacebookAdapter(BaseAdapter):
 
 class InstagramAdapter(BaseAdapter):
     platform="instagram"; name="Instagram Professional"
-    authorize_url="https://www.facebook.com/v21.0/dialog/oauth"
-    token_url="https://graph.facebook.com/v21.0/oauth/access_token"
-    profile_url="https://graph.facebook.com/v21.0/me?fields=id,name"
+    authorize_url=f"https://www.facebook.com/{META_GRAPH_API_VERSION}/dialog/oauth"
+    token_url=f"https://graph.facebook.com/{META_GRAPH_API_VERSION}/oauth/access_token"
+    profile_url=f"https://graph.facebook.com/{META_GRAPH_API_VERSION}/me?fields=id,name"
     scopes=["instagram_basic","instagram_content_publish","pages_show_list",
             "pages_read_engagement","pages_read_user_content"]
     capabilities={"video":True,"image":True,"text":False}
@@ -482,7 +497,7 @@ class InstagramAdapter(BaseAdapter):
         body={"caption":post.effective_caption,"access_token":token}
         if post.draft.kind=="video": body.update({"media_type":"REELS","video_url":url})
         else: body.update({"image_url":url})
-        status,container=_http("POST",f"https://graph.facebook.com/v21.0/{ig}/media",
+        status,container=_http("POST",f"https://graph.facebook.com/{META_GRAPH_API_VERSION}/{ig}/media",
                                data=body,ambiguous_on_network=True)
         cid=container.get("id","")
         if not cid: raise PublishError(f"Instagram container creation failed: {str(container)[:300]}",code="publish_failed",outcome="rejected")
@@ -499,7 +514,7 @@ class InstagramAdapter(BaseAdapter):
             return StatusResult(outcome="unknown",platform_status="no_container",
                                 message="No Instagram container id was persisted.")
         token=self.access_token(post.account); ig=post.account.external_id
-        url=(f"https://graph.facebook.com/v21.0/{cid}?fields=status_code,status"
+        url=(f"https://graph.facebook.com/{META_GRAPH_API_VERSION}/{cid}?fields=status_code,status"
              f"&access_token={urllib.parse.quote(token)}")
         status,payload=_http("GET",url)
         code=(payload.get("status_code") or "").upper()
@@ -511,7 +526,7 @@ class InstagramAdapter(BaseAdapter):
             post.platform_status="MEDIA_PUBLISH_SENT"
             post.save(update_fields=["platform_status","updated_at"])
             try:
-                status,payload=_http("POST",f"https://graph.facebook.com/v21.0/{ig}/media_publish",
+                status,payload=_http("POST",f"https://graph.facebook.com/{META_GRAPH_API_VERSION}/{ig}/media_publish",
                                      data={"creation_id":cid,"access_token":token},
                                      ambiguous_on_network=True)
             except UnknownOutcomeError as e:

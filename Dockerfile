@@ -4,6 +4,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-RUN python manage.py collectstatic --noinput || true
+# Fail the image build if static assets cannot be collected; do not hide errors.
+RUN DJANGO_DEBUG=false python manage.py collectstatic --noinput
 EXPOSE 8000
 CMD ["gunicorn","config.wsgi:application","--bind","0.0.0.0:8000","--workers","3","--timeout","120"]
