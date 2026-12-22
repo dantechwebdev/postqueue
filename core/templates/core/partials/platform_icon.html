@@ -1,0 +1,9 @@
+<span class="platform-mark {{ platform }}" aria-hidden="true">
+{% if platform == 'tiktok' %}<svg class="brand-icon"><use href="#i-tiktok"/></svg>
+{% elif platform == 'facebook' %}<svg class="brand-icon"><use href="#i-facebook"/></svg>
+{% elif platform == 'instagram' %}<svg class="brand-icon"><use href="#i-instagram"/></svg>
+{% elif platform == 'youtube' %}<svg class="brand-icon"><use href="#i-youtube"/></svg>
+{% elif platform == 'x' %}<svg class="brand-icon"><use href="#i-xbrand"/></svg>
+{% elif platform == 'linkedin' %}<svg class="brand-icon"><use href="#i-linkedin"/></svg>
+{% else %}<span class="brand-letter">{{ platform|first|upper }}</span>{% endif %}
+</span>
