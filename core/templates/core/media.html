@@ -24,11 +24,11 @@
 <td><input type="checkbox" name="draft_ids" value="{{ d.id }}" aria-label="Select {{ d.title }}"></td>
 <td>{% if d.kind == 'image' and d.file %}<img class="thumb" src="{% url 'draft_file' d.id %}" alt="">
 {% elif d.kind == 'video' and d.file %}<video class="thumb" src="{% url 'draft_file' d.id %}" muted preload="metadata"></video>
-{% else %}<span class="thumb text" aria-hidden="true">Aa</span>{% endif %}</td>
+{% else %}<span class="thumb text" aria-hidden="true"><svg class="icon"><use href="#i-pen"/></svg></span>{% endif %}</td>
 <td><b>{{ d.title }}</b><br><span class="muted small">{{ d.caption|truncatechars:90 }} {{ d.hashtags }}</span></td>
 <td><span class="badge grey">{{ d.kind }}</span></td><td>{{ d.size_bytes|filesizeformat }}</td>
 <td><a class="btn ghost sm" href="{% url 'draft_edit' d.id %}">Edit</a></td></tr>
-{% empty %}<tr><td colspan="6"><div class="empty"><div class="big" aria-hidden="true">🎬</div>
+{% empty %}<tr><td colspan="6"><div class="empty"><div class="big" aria-hidden="true"><svg class="icon"><use href="#i-film"/></svg></div>
 <h3>No drafts yet</h3><p>Upload your first video, image or text draft to get started.</p>
 <a class="btn" href="{% url 'draft_create' %}">Upload draft</a></div></td></tr>{% endfor %}
 </tbody></table></div>
