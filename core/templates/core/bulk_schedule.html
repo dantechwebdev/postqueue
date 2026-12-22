@@ -8,15 +8,15 @@ to all selected accounts, until the queue is empty. Plan: <span class="badge">{{
 <div class="grid-2">
 <section class="card" aria-label="Selected drafts"><h3>Selected drafts</h3>
 {% for d in drafts %}<div class="list-row"><b style="flex:1">{{ d.title }}</b><span class="badge grey">{{ d.kind }}</span></div>
-{% empty %}<div class="empty"><div class="big" aria-hidden="true">🗂️</div>
+{% empty %}<div class="empty"><div class="big" aria-hidden="true"><svg class="icon"><use href="#i-layers"/></svg></div>
 <h3>No drafts selected</h3><p>Select drafts in the media library first.</p>
 <a class="btn" href="{% url 'media' %}">Go to media library</a></div>{% endfor %}</section>
 
 <section class="card" aria-label="Platform checks"><h3>Platform checks</h3>
 {% for p in previews %}<div class="list-row">
-<span class="platform" style="flex:1"><span class="dot {{ p.account.platform }}" aria-hidden="true">{{ p.account.platform|first|upper }}</span>{{ p.account }}</span>
+{% include "core/partials/platform_icon.html" with platform=p.account.platform %}<span style="flex:1">{{ p.account }}</span>
 {% if p.errors %}<span class="badge bad">{{ p.errors|join:' ' }}</span>{% else %}<span class="badge ok">OK</span>{% endif %}</div>
-{% empty %}<div class="empty"><div class="big" aria-hidden="true">🔗</div>
+{% empty %}<div class="empty"><div class="big" aria-hidden="true"><svg class="icon"><use href="#i-queue"/></svg></div>
 <h3>No accounts connected</h3><p>Connect an account first.</p>
 <a class="btn" href="{% url 'accounts' %}">Connect account</a></div>{% endfor %}</section>
 </div>
