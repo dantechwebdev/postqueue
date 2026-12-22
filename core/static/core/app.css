@@ -476,3 +476,5 @@ tbody tr:hover{background:color-mix(in srgb,var(--brand-soft) 42%,var(--surface)
 .platform-strip .platform-mark .brand-icon{width:14px;height:14px}
 .feature .ic .icon{width:21px;height:21px}
 .empty .big .icon{width:24px;height:24px}
+
+.account-cell{display:flex;align-items:center;gap:9px;min-width:140px}
