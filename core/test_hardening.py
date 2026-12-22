@@ -665,3 +665,64 @@ class BillingHardeningTests(TestCase):
         self.assertEqual(self.handle(event), "processed")
         self.ws.subscription.refresh_from_db()
         self.assertEqual(self.ws.subscription.plan.slug, "starter")  # unchanged
+
+
+
+class PlatformApprovalGateTests(TestCase):
+    def setUp(self):
+        self.user, self.ws = make_user("approvalgate")
+        self.env = patch.dict(os.environ, {
+            "FACEBOOK_CLIENT_ID": "test-id",
+            "FACEBOOK_CLIENT_SECRET": "test-secret",
+            "FACEBOOK_APPROVAL": "awaiting",
+            "TIKTOK_CLIENT_ID": "test-tt-id",
+            "TIKTOK_CLIENT_SECRET": "test-tt-secret",
+            "TIKTOK_APPROVAL": "awaiting",
+        })
+        self.env.start()
+        self.addCleanup(self.env.stop)
+
+    def test_facebook_waiting_for_approval_is_blocked_before_api_call(self):
+        account = SocialAccount.objects.create(
+            workspace=self.ws, platform="facebook", external_id="page-1",
+            handle="Page", status="connected",
+            encrypted_access_token=encrypt_token("page-token"))
+        draft = text_draft(self.ws)
+        post = due_post(self.ws, account, draft, "approval-facebook")
+        adapter = get_adapter("facebook")
+        with patch.object(type(adapter), "publish") as publish:
+            process_due()
+        post.refresh_from_db()
+        self.assertEqual(post.state, "failed")
+        self.assertEqual(post.last_error_code, "awaiting_approval")
+        publish.assert_not_called()
+
+    def test_tiktok_unaudited_self_only_is_narrowly_allowed(self):
+        post = confirmed_tiktok(self.ws)
+        post.scheduled_at = timezone.now() - timedelta(minutes=1)
+        post.save()
+        adapter = get_adapter("tiktok")
+        with patch.object(type(adapter), "publish", return_value=PublishResult(
+                outcome="processing", platform_publish_id="unaudited-pub")) as publish:
+            process_due()
+        post.refresh_from_db()
+        self.assertEqual(post.state, "processing")
+        publish.assert_called_once()
+
+    def test_restricted_tiktok_cannot_use_unaudited_exception(self):
+        os.environ["TIKTOK_APPROVAL"] = "restricted"
+        post = confirmed_tiktok(self.ws)
+        post.scheduled_at = timezone.now() - timedelta(minutes=1)
+        post.save()
+        adapter = get_adapter("tiktok")
+        with patch.object(type(adapter), "publish") as publish:
+            process_due()
+        post.refresh_from_db()
+        self.assertEqual(post.state, "failed")
+        self.assertEqual(post.last_error_code, "publishing_restricted")
+        publish.assert_not_called()
+
+    def test_meta_graph_version_is_centralized_and_supported_default(self):
+        from .integrations import META_GRAPH_API_VERSION, FacebookAdapter
+        self.assertEqual(META_GRAPH_API_VERSION, "v26.0")
+        self.assertIn("/v26.0/", FacebookAdapter.authorize_url)
