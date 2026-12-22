@@ -269,6 +269,16 @@ def process_post(post):
         if adapter is None or adapter.integration_status()=="not_configured":
             raise PublishError(f"{post.account.get_platform_display()} integration is not configured on this server.",
                                code="not_configured",outcome="permanent")
+        integration_status=adapter.integration_status()
+        if integration_status=="publishing_restricted":
+            raise PublishError(f"{adapter.name} publishing is restricted by the platform approval configuration.",
+                               code="publishing_restricted",outcome="permanent")
+        if (integration_status=="awaiting_approval"
+                and not adapter.can_publish_without_approval(post)):
+            raise PublishError(
+                f"{adapter.name} publishing is awaiting platform approval. "
+                "This post is not eligible for an unaudited publishing exception.",
+                code="awaiting_approval",outcome="permanent")
         errs=validate_for_platform(post.draft,post.account.platform,post.effective_caption)
         if errs:
             raise PublishError("; ".join(errs),code="validation_failed",outcome="permanent")
