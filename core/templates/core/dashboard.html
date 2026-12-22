@@ -33,13 +33,13 @@
     <a class="small" href="{% url 'queue' %}">View queue →</a></div>
     {% for p in upcoming %}
     <div class="list-row">
-      <span class="platform"><span class="dot {{ p.account.platform }}" aria-hidden="true">{{ p.account.platform|first|upper }}</span></span>
+      {% include "core/partials/platform_icon.html" with platform=p.account.platform %}
       <div style="flex:1;min-width:0"><b>{{ p.draft.title }}</b><br>
       <span class="muted small">{{ p.account }} · {{ p.scheduled_at }}</span></div>
       <span class="badge state-{{ p.state }}">{{ p.state }}</span>
     </div>
     {% empty %}
-    <div class="empty"><div class="big" aria-hidden="true">🗓️</div>
+    <div class="empty"><div class="big" aria-hidden="true"><svg class="icon"><use href="#i-calendar"/></svg></div>
       <h3>Nothing scheduled yet</h3>
       <p>Upload drafts and bulk-schedule them to your accounts.</p>
       <a class="btn" href="{% url 'draft_create' %}">Upload your first draft</a></div>
