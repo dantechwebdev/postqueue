@@ -14,6 +14,6 @@
   <p style="margin:8px 0 0">{{ n.body }}</p>
   {% if n.link %}<p style="margin:8px 0 0"><a href="{{ n.link }}">Open →</a></p>{% endif %}
 </article>
-{% empty %}<section class="card"><div class="empty"><div class="big" aria-hidden="true">🔔</div>
+{% empty %}<section class="card"><div class="empty"><div class="big" aria-hidden="true"><svg class="icon"><use href="#i-sparkles"/></svg></div>
 <h3>No notifications</h3><p>You're all caught up.</p></div></section>{% endfor %}
 {% endblock %}

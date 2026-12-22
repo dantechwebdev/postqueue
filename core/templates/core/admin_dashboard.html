@@ -25,7 +25,7 @@
 
 <section class="card" aria-label="Integration health"><h3>Integration health</h3>
 {% for i in integrations %}<div class="list-row">
-<span class="platform" style="flex:1"><span class="dot {{ i.adapter.platform|default:'' }}" aria-hidden="true">{{ i.adapter.name|first|upper }}</span>{{ i.adapter.name }}</span>
+<span style="flex:1;display:flex;align-items:center;gap:9px">{% include "core/partials/platform_icon.html" with platform=i.adapter.platform %}{{ i.adapter.name }}</span>
 <span class="badge {% if i.status == 'publishing_enabled' %}ok{% elif i.status == 'not_configured' %}warn{% else %}info{% endif %}">{{ i.status }}</span>
 <span class="muted small">{{ i.adapter.restrictions }}</span></div>{% endfor %}</section>
 

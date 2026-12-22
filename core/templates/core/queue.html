@@ -12,7 +12,7 @@
 {% for p in posts %}<tr>
 <td style="white-space:nowrap">{{ p.scheduled_at }}<br><span class="muted small">position {{ p.position }}</span></td>
 <td><b>{{ p.draft.title }}</b>{% if p.caption_override %}<br><span class="muted small">custom caption</span>{% endif %}</td>
-<td><span class="platform"><span class="dot {{ p.account.platform }}" aria-hidden="true">{{ p.account.platform|first|upper }}</span>{{ p.account }}</span>
+<td><div class="account-cell">{% include "core/partials/platform_icon.html" with platform=p.account.platform %}<span>{{ p.account }}</span></div>
 {% if p.account.platform == 'tiktok' and not p.tiktok_settings_complete %}<br><span class="badge warn">TikTok settings needed</span>{% endif %}</td>
 <td><span class="badge state-{{ p.state }}">{{ p.state }}</span>{% if p.paused %} <span class="badge state-paused">paused</span>{% endif %}
 {% if p.state == 'processing' %}<br><span class="muted small">waiting on platform…</span>{% endif %}
@@ -34,7 +34,7 @@
 <form class="inline" method="post" action="{% url 'post_action' p.id 'reconcile_failed' %}">{% csrf_token %}<button class="btn ghost sm">Mark failed</button></form>
 </div></div>{% endif %}
 </td></tr>
-{% empty %}<tr><td colspan="6"><div class="empty"><div class="big" aria-hidden="true">📭</div>
+{% empty %}<tr><td colspan="6"><div class="empty"><div class="big" aria-hidden="true"><svg class="icon"><use href="#i-inbox"/></svg></div>
 <h3>Queue is empty</h3><p>Upload drafts, then bulk-schedule them into the queue.</p>
 <a class="btn" href="{% url 'draft_create' %}">Upload draft</a></div></td></tr>{% endfor %}
 </tbody></table></div></section>

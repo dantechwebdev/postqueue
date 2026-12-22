@@ -7,7 +7,7 @@
   function syncToggle() {
     var dark = root.getAttribute("data-theme") === "dark";
     document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
-      b.textContent = dark ? "☀" : "☾";
+      b.innerHTML = '<svg class="icon"><use href="#' + (dark ? "i-sun" : "i-moon") + '"></use></svg>';
       b.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
     });
   }
@@ -26,7 +26,11 @@
   var scrim = document.querySelector(".scrim");
   function closeNav() { document.body.classList.remove("nav-open"); }
   if (menuBtn) menuBtn.addEventListener("click", function () {
-    document.body.classList.toggle("nav-open");
+    var open = document.body.classList.toggle("nav-open");
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.querySelectorAll(".side a.nav").forEach(function (link) {
+    link.addEventListener("click", closeNav);
   });
   if (scrim) scrim.addEventListener("click", closeNav);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeNav(); });

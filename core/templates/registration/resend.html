@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}{% block title %}Resend verification — PostQueue{% endblock %}
 {% block content %}<div class="auth-wrap"><section class="auth-card" aria-label="Resend verification">
-<a class="logo" href="{% url 'landing' %}"><span class="logo-mark" aria-hidden="true">▶</span>PostQueue</a>
+<a class="logo" href="{% url 'landing' %}"><span class="logo-mark"><svg class="brand-symbol"><use href="#i-queue"/></svg></span><span>PostQueue</span></a>
 <h1>Resend verification</h1><p class="muted">We'll send a fresh verification link to your email.</p>
 <form method="post">{% csrf_token %}
 <p><label for="rv_email">Email</label><input id="rv_email" type="email" name="email" placeholder="Email" autocomplete="email" required></p>
