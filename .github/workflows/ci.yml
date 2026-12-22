@@ -52,5 +52,7 @@ jobs:
         run: python manage.py makemigrations --check --dry-run
       - name: Collect static assets
         run: python manage.py collectstatic --noinput
+      - name: Build Docker image
+        run: docker build --tag postqueue:ci .
       - name: Run full test suite
         run: python manage.py test -v 2
