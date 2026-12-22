@@ -12,7 +12,7 @@
 {% for p in posts %}<tr>
 <td style="white-space:nowrap">{{ p.scheduled_at }}<br><span class="muted small">position {{ p.position }}</span></td>
 <td><b>{{ p.draft.title }}</b>{% if p.caption_override %}<br><span class="muted small">custom caption</span>{% endif %}</td>
-<td>{% include "core/partials/platform_icon.html" with platform=p.account.platform %}<span>{{ p.account }}</span>
+<td><div class="account-cell">{% include "core/partials/platform_icon.html" with platform=p.account.platform %}<span>{{ p.account }}</span></div>
 {% if p.account.platform == 'tiktok' and not p.tiktok_settings_complete %}<br><span class="badge warn">TikTok settings needed</span>{% endif %}</td>
 <td><span class="badge state-{{ p.state }}">{{ p.state }}</span>{% if p.paused %} <span class="badge state-paused">paused</span>{% endif %}
 {% if p.state == 'processing' %}<br><span class="muted small">waiting on platform…</span>{% endif %}
