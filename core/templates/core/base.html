@@ -4,85 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}PostQueue{% endblock %}</title>
-<meta name="description" content="PostQueue — upload once, publish everywhere on your schedule.">
+<meta name="description" content="PostQueue — plan once, publish everywhere.">
 <script>(function(){try{var t=localStorage.getItem("pq-theme");if(t){document.documentElement.setAttribute("data-theme",t)}else if(window.matchMedia("(prefers-color-scheme: dark)").matches){document.documentElement.setAttribute("data-theme","dark")}}catch(e){}})();</script>
 <link rel="stylesheet" href="{% static 'core/app.css' %}">
 </head>
 <body>
+<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h11M4 12h8M4 18h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m16 9 5 3-5 3z" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 3v4M8 3v4M3 10h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-clapper" viewBox="0 0 24 24"><path d="M3 8h18v12H3zM3 8l2-5h16l-2 5M8 3l3 5m3-5 3 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L19 8.5 15.5 5 4 16.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13.8 6.7 3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M8 15l4-4 3 2 5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 4h16l2 11v4H2v-4L4 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M2 14h6l2 3h4l2-3h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
 {% with current=request.resolver_match.url_name %}
 {% if user.is_authenticated %}
 <div class="layout">
   <div class="scrim" aria-hidden="true"></div>
   <aside class="side" aria-label="Primary">
-    <a class="logo" href="{% url 'dashboard' %}"><span class="logo-mark" aria-hidden="true">▶</span>PostQueue</a>
+    <a class="logo" href="{% url 'dashboard' %}"><span class="logo-mark"><svg class="brand-symbol"><use href="#i-queue"/></svg></span><span>PostQueue</span></a>
     <nav aria-label="Main navigation">
-      <a class="nav{% if current == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</a>
-      <div class="nav-label">Publish</div>
-      <a class="nav{% if current == 'media' or current == 'draft_create' or current == 'draft_edit' %} active{% endif %}" href="{% url 'media' %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>Media library</a>
-      <a class="nav{% if current == 'queue' or current == 'bulk_schedule' or current == 'tiktok_settings' %} active{% endif %}" href="{% url 'queue' %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Publishing queue</a>
-      <a class="nav{% if current == 'calendar' %} active{% endif %}" href="{% url 'calendar' %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
-      <a class="nav{% if current == 'history' %} active{% endif %}" href="{% url 'history' %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>History</a>
-      <a class="nav{% if current == 'failed' %} active{% endif %}" href="{% url 'failed' %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18.5h.01"/></svg>Failed posts</a>
+      <div class="nav-label">Overview</div>
+      <a class="nav{% if current == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+      <div class="nav-label">Publishing studio</div>
+      <a class="nav{% if current == 'media' or current == 'draft_create' or current == 'draft_edit' %} active{% endif %}" href="{% url 'media' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>Media library</a>
+      <a class="nav{% if current == 'queue' or current == 'bulk_schedule' or current == 'tiktok_settings' %} active{% endif %}" href="{% url 'queue' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke-linecap="round"/></svg>Publishing queue</a>
+      <a class="nav{% if current == 'calendar' %} active{% endif %}" href="{% url 'calendar' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+      <a class="nav{% if current == 'history' %} active{% endif %}" href="{% url 'history' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3" stroke-linecap="round" stroke-linejoin="round"/></svg>History</a>
+      <a class="nav{% if current == 'failed' %} active{% endif %}" href="{% url 'failed' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v5m0 3h.01" stroke-linecap="round"/></svg>Failed posts</a>
       <div class="nav-label">Workspace</div>
-      <a class="nav{% if current == 'accounts' or current == 'meta_select' %} active{% endif %}" href="{% url 'accounts' %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Social accounts</a>
-      <a class="nav{% if current == 'notifications' %} active{% endif %}" href="{% url 'notifications' %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>Notifications</a>
-      <a class="nav{% if current == 'billing' %} active{% endif %}" href="{% url 'billing' %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Billing &amp; plan</a>
-      <a class="nav{% if current == 'settings' or current == 'password_change' %} active{% endif %}" href="{% url 'settings' %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Profile &amp; settings</a>
-      {% if user.is_staff %}
-      <a class="nav{% if current == 'admin_dashboard' %} active{% endif %}" href="{% url 'admin_dashboard' %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6l8-3z"/></svg>Admin</a>
-      {% endif %}
+      <a class="nav{% if current == 'accounts' or current == 'meta_select' %} active{% endif %}" href="{% url 'accounts' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7" stroke-linecap="round"/></svg>Social accounts</a>
+      <a class="nav{% if current == 'notifications' %} active{% endif %}" href="{% url 'notifications' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8Z"/><path d="M10 21a2 2 0 0 0 4 0" stroke-linecap="round"/></svg>Notifications</a>
+      <a class="nav{% if current == 'billing' %} active{% endif %}" href="{% url 'billing' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Billing &amp; plan</a>
+      <a class="nav{% if current == 'settings' or current == 'password_change' %} active{% endif %}" href="{% url 'settings' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Profile &amp; settings</a>
+      {% if user.is_staff %}<a class="nav{% if current == 'admin_dashboard' %} active{% endif %}" href="{% url 'admin_dashboard' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6l8-3Z"/></svg>Admin</a>{% endif %}
     </nav>
     <div class="side-foot">
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}
-        <button class="logout" type="submit">Log out ({{ user.username }})</button></form>
+      <div class="workspace-mini"><span class="workspace-dot"></span><span><b>{{ workspace.name }}</b><small>{{ plan.name }} workspace</small></span></div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout" type="submit"><svg class="icon"><use href="#i-arrow"/></svg>Sign out</button></form>
     </div>
   </aside>
   <div class="content">
     <header class="topbar">
-      <button class="icon-btn menu-btn" type="button" data-menu-btn aria-label="Open navigation">☰</button>
+      <button class="icon-btn menu-btn" type="button" data-menu-btn aria-label="Open navigation"><svg class="icon"><use href="#i-menu"/></svg></button>
       <span class="crumb">{% block crumb %}{% endblock %}</span>
       <span class="spacer"></span>
-      <a class="btn sm" href="{% url 'draft_create' %}">＋ New draft</a>
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
-      <a class="user-chip" href="{% url 'settings' %}" aria-label="Your profile and settings">
-        <span class="avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
-        <span>{{ user.username }}</span></a>
+      <a class="btn sm" href="{% url 'draft_create' %}"><svg class="icon"><use href="#i-plus"/></svg><span>New draft</span></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme"><svg class="icon"><use href="#i-moon"/></svg></button>
+      <a class="user-chip" href="{% url 'settings' %}" aria-label="Your profile and settings"><span class="avatar">{{ user.username|first|upper }}</span><span>{{ user.username }}</span></a>
     </header>
     <main class="main" id="main">
 {% else %}
 <header class="topnav">
-  <a class="logo" href="{% url 'landing' %}"><span class="logo-mark" aria-hidden="true">▶</span>PostQueue</a>
+  <a class="logo" href="{% url 'landing' %}"><span class="logo-mark"><svg class="brand-symbol"><use href="#i-queue"/></svg></span><span>PostQueue</span></a>
   <span class="spacer"></span>
-  <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">☾</button>
+  <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme"><svg class="icon"><use href="#i-moon"/></svg></button>
   <a class="btn ghost sm" href="{% url 'login' %}">Log in</a>
-  <a class="btn sm" href="{% url 'register' %}">Start free</a>
+  <a class="btn sm" href="{% url 'register' %}">Start free <svg class="icon"><use href="#i-arrow"/></svg></a>
 </header>
 <main id="main">
 {% endif %}
-      {% if user.is_authenticated %}{% for m in messages %}<div class="msg {{ m.tags }}" role="status"><span>{{ m }}</span>
-        <button class="x" type="button" aria-label="Dismiss message">×</button></div>{% endfor %}
-      {% else %}<div style="max-width:1160px;margin:0 auto;padding:0 28px">
-      {% for m in messages %}<div class="msg {{ m.tags }}" role="status"><span>{{ m }}</span>
-        <button class="x" type="button" aria-label="Dismiss message">×</button></div>{% endfor %}</div>{% endif %}
+      {% if user.is_authenticated %}{% for m in messages %}<div class="msg {{ m.tags }}" role="status"><span>{{ m }}</span><button class="x" type="button" aria-label="Dismiss message">×</button></div>{% endfor %}
+      {% else %}<div class="public-messages">{% for m in messages %}<div class="msg {{ m.tags }}" role="status"><span>{{ m }}</span><button class="x" type="button" aria-label="Dismiss message">×</button></div>{% endfor %}</div>{% endif %}
       {% block content %}{% endblock %}
     </main>
-    <footer class="footer">
-      <span>© PostQueue</span><span aria-hidden="true">·</span>
-      <a href="{% url 'privacy' %}">Privacy Policy</a><span aria-hidden="true">·</span>
-      <a href="{% url 'terms' %}">Terms of Service</a><span aria-hidden="true">·</span>
-      <a href="{% url 'data_deletion' %}">Data Deletion</a>
-    </footer>
+    <footer class="footer"><span>© PostQueue</span><span aria-hidden="true">·</span><a href="{% url 'privacy' %}">Privacy</a><span aria-hidden="true">·</span><a href="{% url 'terms' %}">Terms</a><span aria-hidden="true">·</span><a href="{% url 'data_deletion' %}">Data deletion</a></footer>
   {% if user.is_authenticated %}</div></div>{% endif %}
 {% endwith %}
 <script src="{% static 'core/app.js' %}" defer></script>
