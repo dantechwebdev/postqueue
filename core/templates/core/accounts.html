@@ -6,8 +6,7 @@
 {% for row in rows %}
 <section class="card" aria-label="{{ row.adapter.name }}">
   <div class="row">
-    <span class="platform"><span class="dot {{ row.platform }}" aria-hidden="true">{{ row.platform|first|upper }}</span>
-    <h3 style="margin:0">{{ row.adapter.name }}</h3></span>
+    {% include "core/partials/platform_icon.html" with platform=row.platform %}<h3 style="margin:0">{{ row.adapter.name }}</h3>
     <span class="badge {% if row.status == 'publishing_enabled' %}ok{% elif row.status == 'not_configured' %}warn{% else %}info{% endif %}">{{ row.status }}</span>
     <span class="spacer"></span>
     {% if row.platform == 'mock' %}{% if mock_enabled %}
