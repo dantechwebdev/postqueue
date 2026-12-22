@@ -6,14 +6,14 @@
 <thead><tr><th scope="col">Draft</th><th scope="col">Account</th><th scope="col">{% if failed %}Failed{% else %}Published{% endif %}</th><th scope="col">Result</th><th scope="col"></th></tr></thead>
 <tbody>
 {% for p in posts %}<tr><td><b>{{ p.draft.title }}</b></td>
-<td><span class="platform"><span class="dot {{ p.account.platform }}" aria-hidden="true">{{ p.account.platform|first|upper }}</span>{{ p.account }}</span></td>
+<td>{% include "core/partials/platform_icon.html" with platform=p.account.platform %}<span>{{ p.account }}</span></td>
 <td style="white-space:nowrap">{{ p.published_at|default:p.updated_at }}</td>
 <td>{% if p.platform_post_url %}<a href="{{ p.platform_post_url }}" target="_blank" rel="noopener">{{ p.platform_post_id }}</a>
 {% elif p.last_error %}<span class="badge bad">{{ p.last_error_code }}</span> <span class="small">{{ p.last_error|truncatechars:120 }}</span>
 {% else %}{{ p.platform_post_id }}{% endif %}</td>
 <td>{% if failed %}<form class="inline" method="post" action="{% url 'post_action' p.id 'retry' %}">{% csrf_token %}
 <input type="hidden" name="next" value="{% url 'failed' %}"><button class="btn ghost sm">Retry now</button></form>{% endif %}</td></tr>
-{% empty %}<tr><td colspan="5"><div class="empty"><div class="big" aria-hidden="true">{% if failed %}✅{% else %}🚀{% endif %}</div>
+{% empty %}<tr><td colspan="5"><div class="empty"><div class="big" aria-hidden="true"><svg class="icon"><use href="{% if failed %}#i-check{% else %}#i-queue{% endif %}"/></svg></div>
 <h3>Nothing here yet</h3><p>{% if failed %}No failed posts — nice.{% else %}Published posts will appear here.{% endif %}</p>
 <a class="btn" href="{% url 'queue' %}">View queue</a></div></td></tr>{% endfor %}
 </tbody></table></div></section>
