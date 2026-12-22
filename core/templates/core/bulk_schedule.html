@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}{% block title %}Schedule drafts — PostQueue{% endblock %}{% block crumb %}Publishing queue{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Schedule {{ drafts|length }} draft(s)</h1>
+<p class="sub">Times are in your timezone ({{ tz }}), stored in UTC. Example: 30 videos, 1/day at 18:00,
+to all selected accounts, until the queue is empty. Plan: <span class="badge">{{ plan.name }}</span>
+{% if not plan.bulk_scheduling %}<span class="badge warn">bulk scheduling needs Starter+</span>{% endif %}</p></div>
+
+<div class="grid-2">
+<section class="card" aria-label="Selected drafts"><h3>Selected drafts</h3>
+{% for d in drafts %}<div class="list-row"><b style="flex:1">{{ d.title }}</b><span class="badge grey">{{ d.kind }}</span></div>
+{% empty %}<div class="empty"><div class="big" aria-hidden="true">🗂️</div>
+<h3>No drafts selected</h3><p>Select drafts in the media library first.</p>
+<a class="btn" href="{% url 'media' %}">Go to media library</a></div>{% endfor %}</section>
+
+<section class="card" aria-label="Platform checks"><h3>Platform checks</h3>
+{% for p in previews %}<div class="list-row">
+<span class="platform" style="flex:1"><span class="dot {{ p.account.platform }}" aria-hidden="true">{{ p.account.platform|first|upper }}</span>{{ p.account }}</span>
+{% if p.errors %}<span class="badge bad">{{ p.errors|join:' ' }}</span>{% else %}<span class="badge ok">OK</span>{% endif %}</div>
+{% empty %}<div class="empty"><div class="big" aria-hidden="true">🔗</div>
+<h3>No accounts connected</h3><p>Connect an account first.</p>
+<a class="btn" href="{% url 'accounts' %}">Connect account</a></div>{% endfor %}</section>
+</div>
+
+{% for p in previews %}{% if p.account.platform == 'tiktok' %}<div class="alert warn" role="alert">
+<b>TikTok:</b> after scheduling, complete the TikTok settings for <b>each</b> TikTok post in the
+queue (privacy choice, comment/duet/stitch, commercial-content disclosure, and Music Usage
+Confirmation). TikTok posts without confirmed settings will not publish.</div>{% endif %}{% endfor %}
+
+<section class="card" style="max-width:760px" aria-label="Schedule options"><h3>Schedule</h3>
+<form method="post">{% csrf_token %}
+{% for id in draft_ids %}<input type="hidden" name="draft_ids" value="{{ id }}">{% endfor %}
+{{ form.as_p }}<button class="btn" name="confirm" value="1">Schedule posts</button></form></section>
+{% endblock %}

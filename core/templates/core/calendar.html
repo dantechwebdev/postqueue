@@ -1,0 +1,28 @@
+{% extends 'core/base.html' %}{% block title %}Calendar — PostQueue{% endblock %}{% block crumb %}Calendar{% endblock %}
+{% block content %}
+<div class="page-head row"><div><h1>{{ month_name }} {{ year }}</h1>
+<p class="sub">Times in {{ tz }}. Reschedule any post below the calendar.</p></div>
+<span class="spacer"></span>
+<a class="btn ghost" href="?year={{ prev.0 }}&month={{ prev.1 }}">← Prev</a>
+<a class="btn ghost" href="?year={{ next.0 }}&month={{ next.1 }}">Next →</a></div>
+
+<section class="card" aria-label="Calendar"><div class="table-wrap"><table class="cal">
+<thead><tr><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th><th scope="col">Sun</th></tr></thead>
+<tbody>
+{% for week in weeks %}<tr>{% for cell in week %}
+<td{% if not cell %} class="empty-day"{% endif %}>{% if cell %}<span class="day">{{ cell.day }}</span>
+{% for local,p in cell.posts %}<div class="ev"><span class="t">{{ local|date:"H:i" }}</span> {{ p.draft.title|truncatechars:22 }}<br>
+<span class="muted">{{ p.account }} · {{ p.state }}</span></div>{% endfor %}
+{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div></section>
+
+<section class="card" aria-label="Reschedule posts"><h3>Reschedule</h3>
+{% for week in weeks %}{% for cell in week %}{% if cell %}{% for local,p in cell.posts %}
+<form method="post" action="{% url 'post_reschedule' p.id %}" class="list-row">{% csrf_token %}
+<span style="flex:1;min-width:200px"><b>{{ p.draft.title }}</b> <span class="muted">→ {{ p.account }}</span></span>
+<input type="date" name="date" value="{{ local|date:'Y-m-d' }}" style="max-width:170px" aria-label="New date">
+<input type="time" name="time" value="{{ local|date:'H:i' }}" style="max-width:130px" aria-label="New time">
+<button class="btn ghost sm">Move</button></form>
+{% endfor %}{% endif %}{% endfor %}{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'core/base.html' %}{% block title %}TikTok settings — PostQueue{% endblock %}{% block crumb %}Publishing queue{% endblock %}
+{% block content %}
+<div class="page-head"><h1>TikTok settings</h1>
+<p class="sub">Posting to TikTok as <b>{{ creator_name }}</b>
+{% if post.account.handle %}(@{{ post.account.handle }}){% endif %} · scheduled {{ post.scheduled_at }} UTC</p></div>
+
+{% if unaudited %}<div class="alert warn" role="alert">This TikTok app has not passed TikTok's
+Direct Post audit yet, so TikTok only allows private (<b>Only me</b>) posts to
+private accounts. Your chosen settings are saved and will apply once the audit passes.</div>{% endif %}
+{% if creator_error %}<div class="alert warn" role="alert">Could not fetch your current TikTok
+creator options ({{ creator_error }}). Showing the standard options.</div>{% endif %}
+
+<section class="card" style="max-width:760px" aria-label="Content preview"><h3>Content preview</h3>
+<p style="margin:0"><b>{{ post.draft.title }}</b> <span class="badge grey">{{ post.draft.kind }}</span>
+{% if post.draft.original_name %}<span class="muted small">{{ post.draft.original_name }}</span>{% endif %}</p></section>
+
+<section class="card" style="max-width:760px" aria-label="TikTok post settings">
+<form method="post">{% csrf_token %}
+<p><label for="tt_caption">Caption</label>
+<textarea id="tt_caption" name="caption" rows="4" maxlength="2200">{{ post.effective_caption }}</textarea></p>
+
+<p><label for="tt_privacy">Who can view this video? <b>(required)</b></label>
+<select id="tt_privacy" name="privacy_level" required>
+<option value="" {% if not post.tiktok_privacy_level %}selected{% endif %}>Choose privacy level…</option>
+{% for opt in privacy_options %}
+<option value="{{ opt }}" {% if post.tiktok_privacy_level == opt %}selected{% endif %}>
+{% if opt == 'PUBLIC_TO_EVERYONE' %}Everyone (public)
+{% elif opt == 'MUTUAL_FOLLOW_FRIENDS' %}Friends (mutual followers)
+{% elif opt == 'FOLLOWER_OF_CREATOR' %}Followers
+{% elif opt == 'SELF_ONLY' %}Only me (private)
+{% else %}{{ opt }}{% endif %}</option>
+{% endfor %}
+</select></p>
+
+<h3 style="margin-top:22px">Allow others to</h3>
+<label class="check"><span class="switch"><input type="checkbox" name="allow_comment" {% if post.tiktok_allow_comment %}checked{% endif %}
+{% if creator and creator.comment_disabled %}disabled{% endif %}><i aria-hidden="true"></i></span>
+<span><span class="t">Comment</span>
+{% if creator and creator.comment_disabled %}<span class="d">Disabled in your TikTok account settings</span>{% endif %}</span></label>
+<label class="check"><span class="switch"><input type="checkbox" name="allow_duet" {% if post.tiktok_allow_duet %}checked{% endif %}
+{% if creator and creator.duet_disabled %}disabled{% endif %}><i aria-hidden="true"></i></span>
+<span><span class="t">Duet</span>
+{% if creator and creator.duet_disabled %}<span class="d">Disabled in your TikTok account settings</span>{% endif %}</span></label>
+<label class="check"><span class="switch"><input type="checkbox" name="allow_stitch" {% if post.tiktok_allow_stitch %}checked{% endif %}
+{% if creator and creator.stitch_disabled %}disabled{% endif %}><i aria-hidden="true"></i></span>
+<span><span class="t">Stitch</span>
+{% if creator and creator.stitch_disabled %}<span class="d">Disabled in your TikTok account settings</span>{% endif %}</span></label>
+
+<h3 style="margin-top:22px">Commercial content disclosure</h3>
+<p class="muted small">TikTok requires you to disclose commercial content.
+Turn on <b>Your brand</b> if this video promotes your own business, products,
+or services. Turn on <b>Branded content</b> if a third party paid or incentivised
+you to promote their brand. Branded content cannot be posted as private
+(Only me).</p>
+<label class="check"><span class="switch"><input type="checkbox" name="brand_organic" {% if post.tiktok_brand_organic %}checked{% endif %}><i aria-hidden="true"></i></span>
+<span><span class="t">Your brand</span><span class="d">Promoting your own business</span></span></label>
+<label class="check"><span class="switch"><input type="checkbox" name="brand_content" {% if post.tiktok_brand_content %}checked{% endif %}><i aria-hidden="true"></i></span>
+<span><span class="t">Branded content</span><span class="d">Paid partnership / third-party promotion</span></span></label>
+
+<label class="check" style="margin-top:18px"><input type="checkbox" name="music_confirmation" required>
+<span class="t">By posting, you agree to TikTok's Music Usage Confirmation</span></label>
+
+<div class="row" style="margin-top:18px">
+<button class="btn">Confirm TikTok settings</button>
+<a class="btn ghost" href="{% url 'queue' %}">Back to queue</a></div>
+</form></section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'core/base.html' %}{% block title %}Publishing queue — PostQueue{% endblock %}{% block crumb %}Publishing queue{% endblock %}
+{% block content %}
+<div class="page-head row"><div><h1>Publishing queue</h1>
+<p class="sub">Posts publish in order at their scheduled times.</p></div><span class="spacer"></span>
+<form method="post" action="{% url 'queue_toggle_pause' %}">{% csrf_token %}
+<button class="btn ghost">{% if workspace.queue_paused %}▶ Resume queue{% else %}⏸ Pause queue{% endif %}</button></form></div>
+{% if workspace.queue_paused %}<div class="alert warn" role="alert"><b>Queue is paused</b> — the worker will not publish until you resume it.</div>{% endif %}
+
+<section class="card" aria-label="Queued posts"><div class="table-wrap"><table>
+<thead><tr><th scope="col">When (UTC)</th><th scope="col">Draft</th><th scope="col">Account</th><th scope="col">State</th><th scope="col">Attempts</th><th scope="col">Actions</th></tr></thead>
+<tbody>
+{% for p in posts %}<tr>
+<td style="white-space:nowrap">{{ p.scheduled_at }}<br><span class="muted small">position {{ p.position }}</span></td>
+<td><b>{{ p.draft.title }}</b>{% if p.caption_override %}<br><span class="muted small">custom caption</span>{% endif %}</td>
+<td><span class="platform"><span class="dot {{ p.account.platform }}" aria-hidden="true">{{ p.account.platform|first|upper }}</span>{{ p.account }}</span>
+{% if p.account.platform == 'tiktok' and not p.tiktok_settings_complete %}<br><span class="badge warn">TikTok settings needed</span>{% endif %}</td>
+<td><span class="badge state-{{ p.state }}">{{ p.state }}</span>{% if p.paused %} <span class="badge state-paused">paused</span>{% endif %}
+{% if p.state == 'processing' %}<br><span class="muted small">waiting on platform…</span>{% endif %}
+{% if p.last_error %}<br><span class="small muted">{{ p.last_error|truncatechars:80 }}</span>{% endif %}</td>
+<td>{{ p.attempts }}/{{ p.max_attempts }}</td>
+<td><div class="actions">
+<form class="inline" method="post" action="{% url 'post_action' p.id 'up' %}">{% csrf_token %}<button class="btn ghost sm" aria-label="Move up">↑</button></form>
+<form class="inline" method="post" action="{% url 'post_action' p.id 'down' %}">{% csrf_token %}<button class="btn ghost sm" aria-label="Move down">↓</button></form>
+{% if p.paused %}<form class="inline" method="post" action="{% url 'post_action' p.id 'resume' %}">{% csrf_token %}<button class="btn ghost sm">Resume</button></form>
+{% else %}<form class="inline" method="post" action="{% url 'post_action' p.id 'pause' %}">{% csrf_token %}<button class="btn ghost sm">Pause</button></form>{% endif %}
+{% if p.account.platform == 'tiktok' %}<a class="btn ghost sm" href="{% url 'tiktok_settings' p.id %}">TikTok settings</a>{% endif %}
+<form class="inline" method="post" action="{% url 'post_action' p.id 'cancel' %}" data-confirm="Cancel this scheduled post?">{% csrf_token %}<button class="btn ghost sm">Cancel</button></form>
+</div>
+{% if p.state == 'needs_reconciliation' %}
+<div class="alert bad small" style="margin-top:10px"><b>Outcome unknown</b> — check the platform first, then resolve:
+<div class="actions" style="margin-top:8px">
+<form class="inline" method="post" action="{% url 'post_action' p.id 'reconcile_published' %}">{% csrf_token %}<button class="btn ghost sm">It published</button></form>
+<form class="inline" method="post" action="{% url 'post_action' p.id 'reconcile_retry' %}">{% csrf_token %}<button class="btn ghost sm">It didn't — retry</button></form>
+<form class="inline" method="post" action="{% url 'post_action' p.id 'reconcile_failed' %}">{% csrf_token %}<button class="btn ghost sm">Mark failed</button></form>
+</div></div>{% endif %}
+</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty"><div class="big" aria-hidden="true">📭</div>
+<h3>Queue is empty</h3><p>Upload drafts, then bulk-schedule them into the queue.</p>
+<a class="btn" href="{% url 'draft_create' %}">Upload draft</a></div></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

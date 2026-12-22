@@ -1,0 +1,49 @@
+{% extends 'core/base.html' %}{% block title %}Dashboard — PostQueue{% endblock %}{% block crumb %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head row">
+  <div><h1>Dashboard</h1>
+  <p class="sub">{{ workspace.name }} · <span class="badge">{{ plan.name }} plan</span> · timezone {{ tz }}</p></div>
+  <span class="spacer"></span>
+  <a class="btn ghost" href="{% url 'accounts' %}">Connect account</a>
+  <a class="btn" href="{% url 'draft_create' %}">＋ Upload draft</a>
+</div>
+
+<div class="grid">
+  <div class="card stat"><span class="label">Scheduled</span><b>{{ stats.scheduled }}</b></div>
+  <div class="card stat ok"><span class="label">Published</span><b>{{ stats.published }}</b></div>
+  <div class="card stat warn"><span class="label">Publishing</span><b>{{ stats.publishing }}</b></div>
+  <div class="card stat bad"><span class="label">Failed</span><b>{{ stats.failed }}</b></div>
+  <div class="card stat teal"><span class="label">Connected accounts</span><b>{{ connected }}</b></div>
+  <div class="card stat"><span class="label">Unread notifications</span><b>{{ unread }}</b></div>
+</div>
+
+<div class="grid-2">
+  <section class="card" aria-label="Usage">
+    <h3>Usage</h3>
+    <p class="small muted" style="margin-bottom:2px">Storage — {{ storage_used|filesizeformat }} of {{ plan.max_storage_bytes|filesizeformat }}</p>
+    <div class="meter" role="progressbar" aria-label="Storage used"><i style="width:{% widthratio storage_used plan.max_storage_bytes 100 %}%"></i></div>
+    <p class="small muted" style="margin:12px 0 2px">Scheduled this month — {{ scheduled_month }} of {{ plan.max_scheduled_per_month }}</p>
+    <div class="meter" role="progressbar" aria-label="Scheduled posts this month"><i style="width:{% widthratio scheduled_month plan.max_scheduled_per_month 100 %}%"></i></div>
+    <p style="margin-top:16px"><a class="btn ghost sm" href="{% url 'billing' %}">Manage plan</a>
+    <a class="btn ghost sm" href="{% url 'media' %}">Media library</a></p>
+  </section>
+
+  <section class="card" aria-label="Upcoming posts">
+    <div class="row"><h3 style="margin:0">Upcoming</h3><span class="spacer"></span>
+    <a class="small" href="{% url 'queue' %}">View queue →</a></div>
+    {% for p in upcoming %}
+    <div class="list-row">
+      <span class="platform"><span class="dot {{ p.account.platform }}" aria-hidden="true">{{ p.account.platform|first|upper }}</span></span>
+      <div style="flex:1;min-width:0"><b>{{ p.draft.title }}</b><br>
+      <span class="muted small">{{ p.account }} · {{ p.scheduled_at }}</span></div>
+      <span class="badge state-{{ p.state }}">{{ p.state }}</span>
+    </div>
+    {% empty %}
+    <div class="empty"><div class="big" aria-hidden="true">🗓️</div>
+      <h3>Nothing scheduled yet</h3>
+      <p>Upload drafts and bulk-schedule them to your accounts.</p>
+      <a class="btn" href="{% url 'draft_create' %}">Upload your first draft</a></div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

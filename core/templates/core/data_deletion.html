@@ -1,0 +1,41 @@
+{% extends 'core/base.html' %}{% block title %}Data Deletion — PostQueue{% endblock %}{% block content %}<article class="legal card" style="padding:34px">
+<h1>Data Deletion</h1>
+<p class="muted">Last updated: {{updated}} · {{entity}} ("PostQueue")</p>
+
+<p>This page explains how to delete data PostQueue holds about you, including
+data obtained from Meta (Facebook/Instagram) and TikTok when you connected
+those accounts.</p>
+
+<h2>Delete it yourself, immediately</h2>
+<ul>
+<li><b>Disconnect a social account:</b> in PostQueue, go to
+<i>Social accounts</i> and choose <i>Disconnect</i>. This immediately deletes
+the stored OAuth tokens for that account, and PostQueue can no longer access
+or publish to it.</li>
+<li><b>Delete content:</b> delete drafts in the <i>Media library</i> to remove
+uploaded files and captions.</li>
+<li><b>Delete your whole account:</b> go to <i>Settings → Delete account</i>
+and confirm with your password. This deletes your workspace, drafts, media,
+schedule, publishing history, notifications, and all stored social tokens.</li>
+</ul>
+
+<h2>Request deletion by email</h2>
+<p>Email <a href="mailto:{{support_email}}">{{support_email}}</a> from the
+email address on your PostQueue account with the subject
+<b>"Data deletion request"</b>. Tell us whether you want a specific connected
+account's data removed or your entire account deleted. We will verify the
+request, complete deletion within 30 days, and confirm by email. Billing
+records that we must keep by law (via Stripe) may be retained for that legal
+period only.</p>
+
+<h2>Revoke access on the platform side</h2>
+<p>You can also revoke PostQueue's access directly: in Facebook/Instagram
+settings under <i>Apps and websites</i>, and in TikTok under
+<i>Settings → Security → Manage app permissions</i>. Revoking access stops
+future publishing; use the steps above to delete data already stored in
+PostQueue.</p>
+
+<p>Questions: <a href="mailto:{{support_email}}">{{support_email}}</a> ·
+<a href="{% url 'privacy' %}">Privacy Policy</a></p>
+</article>
+{% endblock %}

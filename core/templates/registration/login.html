@@ -1,0 +1,10 @@
+{% extends 'core/base.html' %}{% block title %}Log in — PostQueue{% endblock %}
+{% block content %}<div class="auth-wrap"><section class="auth-card" aria-label="Log in">
+<a class="logo" href="{% url 'landing' %}"><span class="logo-mark" aria-hidden="true">▶</span>PostQueue</a>
+<h1>Log in</h1><p class="muted">Welcome back to PostQueue.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}
+<button class="btn block">Log in</button></form>
+<p class="small" style="margin-top:16px;text-align:center"><a href="{% url 'password_reset' %}">Forgot password?</a> ·
+<a href="{% url 'register' %}">Create account</a> ·
+<a href="{% url 'resend_verification' %}">Resend verification</a></p>
+</section></div>{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'core/base.html' %}{% block title %}Platform admin — PostQueue{% endblock %}{% block crumb %}Admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Platform admin</h1><p class="sub">Operations, integration health and user management.</p></div>
+
+<div class="grid">
+  <div class="card stat"><span class="label">Users</span><b>{{ user_count }}</b></div>
+  <div class="card stat"><span class="label">Scheduled</span><b>{{ stats.scheduled }}</b></div>
+  <div class="card stat ok"><span class="label">Published</span><b>{{ stats.published }}</b></div>
+  <div class="card stat bad"><span class="label">Failed</span><b>{{ stats.failed }}</b></div>
+  <div class="card stat teal"><span class="label">Media storage</span><b style="font-size:24px">{{ storage_total|filesizeformat }}</b></div>
+</div>
+
+<section class="card" aria-label="Operations"><h3>Operations</h3>
+<div class="grid" style="margin:0">
+  <div><span class="muted small">Processing</span><br><b>{{ ops.queue.processing }}</b></div>
+  <div><span class="muted small">Needs reconciliation</span><br><b>{{ ops.needs_reconciliation }}</b></div>
+  <div><span class="muted small">Stale publishing</span><br><b>{{ ops.stale_publishing }}</b></div>
+  <div><span class="muted small">Attempts 24h</span><br><b>{{ ops.attempts_24h }}</b>
+    <span class="muted small">(failures {{ ops.failures_24h }}, unknown {{ ops.unknown_outcomes_24h }})</span></div>
+  <div><span class="muted small">Reauthorization needed</span><br><b>{{ ops.accounts_requiring_reauthorization }}</b></div>
+  <div><span class="muted small">Tokens expiring ≤7d</span><br><b>{{ ops.tokens_expiring_7d }}</b></div>
+  <div><span class="muted small">Unprocessed billing events</span><br><b>{{ ops.billing_events_unprocessed }}</b></div>
+  <div><span class="muted small">Worker heartbeats</span><br><b>{{ ops.worker_heartbeats }}</b></div>
+</div></section>
+
+<section class="card" aria-label="Integration health"><h3>Integration health</h3>
+{% for i in integrations %}<div class="list-row">
+<span class="platform" style="flex:1"><span class="dot {{ i.adapter.platform|default:'' }}" aria-hidden="true">{{ i.adapter.name|first|upper }}</span>{{ i.adapter.name }}</span>
+<span class="badge {% if i.status == 'publishing_enabled' %}ok{% elif i.status == 'not_configured' %}warn{% else %}info{% endif %}">{{ i.status }}</span>
+<span class="muted small">{{ i.adapter.restrictions }}</span></div>{% endfor %}</section>
+
+<section class="card" aria-label="Users"><h3>Users</h3><div class="table-wrap"><table>
+<thead><tr><th scope="col">User</th><th scope="col">Email</th><th scope="col">Active</th><th scope="col"></th></tr></thead>
+<tbody>{% for u in users %}<tr>
+<td><span class="row" style="gap:8px"><span class="avatar" aria-hidden="true">{{ u.username|first|upper }}</span><b>{{ u.username }}</b></span></td>
+<td>{{ u.email }}</td>
+<td>{% if u.is_active %}<span class="badge ok">active</span>{% else %}<span class="badge bad">suspended</span>{% endif %}</td>
+<td><form class="inline" method="post" action="{% url 'admin_suspend' u.id %}" data-confirm="{% if u.is_active %}Suspend this user?{% else %}Reactivate this user?{% endif %}">{% csrf_token %}
+<button class="btn ghost sm">{% if u.is_active %}Suspend{% else %}Reactivate{% endif %}</button></form></td></tr>{% endfor %}
+</tbody></table></div></section>
+
+<div class="grid-2">
+<section class="card" aria-label="Failed jobs"><h3>Failed jobs</h3>
+{% for p in failed_jobs %}<div class="list-row"><div style="flex:1"><b>{{ p.draft.title }}</b> → {{ p.account }}
+<span class="muted small">({{ p.workspace.owner.username }})</span><br>
+<span class="badge bad">{{ p.last_error_code }}</span> <span class="small">{{ p.last_error|truncatechars:100 }}</span></div></div>
+{% empty %}<p class="muted" style="margin:0">No failed jobs.</p>{% endfor %}</section>
+
+<section class="card" aria-label="Audit log"><h3>Audit log</h3>
+{% for a in audit_logs %}<div class="list-row small"><span class="muted">{{ a.created_at }}</span>
+<span>{{ a.user }} · <b>{{ a.action }}</b> {{ a.object_type }} {{ a.object_id }}</span></div>
+{% empty %}<p class="muted" style="margin:0">No audit entries.</p>{% endfor %}</section>
+</div>
+{% endblock %}

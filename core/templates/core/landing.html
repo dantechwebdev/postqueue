@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}{% block title %}PostQueue — upload once, publish everywhere{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Social media auto-publishing</p>
+  <h1>Upload 30 videos.<br>Publish for a month. <span class="grad">Automatically.</span></h1>
+  <p class="lede">Connect TikTok, Facebook, Instagram, YouTube, X and LinkedIn, build a queue,
+  and let PostQueue publish on your schedule — timezone-aware, retry-safe, never twice.</p>
+  <div class="cta">
+    <a class="btn" href="{% url 'register' %}">Start free</a>
+    <a class="btn ghost" href="{% url 'login' %}">Log in</a>
+  </div>
+  <div class="platform-strip" aria-label="Supported platforms">
+    <span class="chip"><span class="dot tiktok">♪</span>TikTok</span>
+    <span class="chip"><span class="dot facebook">f</span>Facebook</span>
+    <span class="chip"><span class="dot instagram">◎</span>Instagram</span>
+    <span class="chip"><span class="dot youtube">▶</span>YouTube</span>
+    <span class="chip"><span class="dot x">𝕏</span>X</span>
+    <span class="chip"><span class="dot linkedin">in</span>LinkedIn</span>
+  </div>
+</section>
+
+<section class="features" aria-label="Features">
+  <div class="feature"><div class="ic" aria-hidden="true">🗂️</div><h3>Bulk interval queue</h3>
+    <p>Drop in a month of content, pick “1 per day at 6 PM”, and PostQueue works through the queue to every selected account until it's empty.</p></div>
+  <div class="feature"><div class="ic" aria-hidden="true">🕐</div><h3>Timezone-aware scheduling</h3>
+    <p>Schedule in your timezone; we store and publish in UTC with a calendar view of everything coming up.</p></div>
+  <div class="feature"><div class="ic" aria-hidden="true">🛡️</div><h3>Never publishes twice</h3>
+    <p>Leased worker jobs, idempotent claiming and ambiguous-outcome reconciliation mean a crash never becomes a duplicate post.</p></div>
+  <div class="feature"><div class="ic" aria-hidden="true">🔐</div><h3>Official APIs only</h3>
+    <p>Connect with each platform's official OAuth. We never ask for, see, or store your social media passwords.</p></div>
+  <div class="feature"><div class="ic" aria-hidden="true">✍️</div><h3>Per-platform captions</h3>
+    <p>One draft, tailored captions and hashtags per platform — including TikTok's required privacy and disclosure settings.</p></div>
+  <div class="feature"><div class="ic" aria-hidden="true">📊</div><h3>Full publishing history</h3>
+    <p>See what published, what's processing, and what failed — with retries and notifications when something needs you.</p></div>
+</section>
+
+<h2 class="section-title">Simple pricing</h2>
+<p class="section-sub">Start free. Upgrade when your queue outgrows it.</p>
+<section class="pricing" aria-label="Pricing">
+  {% for p in plans %}
+  <div class="plan-card{% if p.slug == 'starter' %} featured{% endif %}">
+    {% if p.slug == 'starter' %}<span class="badge" style="position:absolute;top:18px;right:18px">Popular</span>{% endif %}
+    <h3>{{ p.name }}</h3>
+    <div class="price">${% widthratio p.price_cents 100 1 %}<span class="muted small">/mo</span></div>
+    <ul>
+      <li>{{ p.max_connected_accounts }} connected accounts</li>
+      <li>{{ p.max_scheduled_per_month }} scheduled posts / month</li>
+      <li>{{ p.max_storage_bytes|filesizeformat }} media storage</li>
+      {% if p.bulk_scheduling %}<li>Bulk scheduling</li>{% endif %}
+      {% if p.recurring_queues %}<li>Recurring queues</li>{% endif %}
+      {% if p.analytics %}<li>Analytics</li>{% endif %}
+    </ul>
+    <p style="margin-top:20px"><a class="btn{% if p.slug != 'starter' %} ghost{% endif %} block" href="{% url 'register' %}">
+      {% if p.price_cents == 0 %}Start free{% else %}Choose {{ p.name }}{% endif %}</a></p>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'core/base.html' %}{% block title %}Profile & settings — PostQueue{% endblock %}{% block crumb %}Profile &amp; settings{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Profile &amp; settings</h1>
+<p class="sub">Your account, workspace and preferences.</p></div>
+
+<section class="card profile-head" aria-label="Your profile">
+  <span class="avatar lg" aria-hidden="true">{{ user.username|first|upper }}</span>
+  <div style="flex:1;min-width:220px">
+    <h2 style="margin-bottom:2px">{{ user.profile.display_name|default:user.username }}</h2>
+    <p class="muted" style="margin:0">@{{ user.username }} · {{ user.email }}
+      {% if user.profile.email_verified %}<span class="badge ok">verified</span>{% else %}<span class="badge warn">email not verified</span>{% endif %}</p>
+  </div>
+  <a class="btn ghost" href="{% url 'password_change' %}">Change password</a>
+</section>
+
+<div class="grid-2">
+  <section class="card" aria-label="Workspace settings">
+    <h3>Workspace &amp; preferences</h3>
+    <form method="post">{% csrf_token %}
+      <p><label for="workspace_name">Workspace name</label>
+      <input id="workspace_name" name="workspace_name" value="{{ workspace.name }}"></p>
+      {{ form.as_p }}
+      <button class="btn">Save settings</button>
+    </form>
+  </section>
+
+  <section class="card" aria-label="Account summary">
+    <h3>Account</h3>
+    <dl class="kv">
+      <dt>Username</dt><dd>{{ user.username }}</dd>
+      <dt>Email</dt><dd>{{ user.email }}</dd>
+      <dt>Timezone</dt><dd>{{ user.profile.timezone }}</dd>
+      <dt>Workspace</dt><dd>{{ workspace.name }}</dd>
+    </dl>
+    <p style="margin-top:16px"><a class="btn ghost sm" href="{% url 'billing' %}">Billing &amp; plan</a>
+    <a class="btn ghost sm" href="{% url 'accounts' %}">Connected accounts</a></p>
+  </section>
+</div>
+
+<section class="card danger-zone" aria-label="Danger zone">
+  <h3>Danger zone</h3>
+  <p class="muted">Delete account — deletes your workspace, media, accounts and schedule. Irreversible.</p>
+  <form method="post" action="{% url 'delete_account' %}" data-confirm="Delete your account permanently? This cannot be undone.">{% csrf_token %}
+    <p style="max-width:360px"><label for="del_pw">Confirm password</label>
+    <input id="del_pw" type="password" name="password" placeholder="Confirm password" autocomplete="current-password"></p>
+    <button class="btn danger">Delete my account</button>
+  </form>
+</section>
+{% endblock %}

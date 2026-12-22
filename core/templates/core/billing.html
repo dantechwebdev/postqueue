@@ -1,0 +1,59 @@
+{% extends 'core/base.html' %}{% block title %}Billing & plan — PostQueue{% endblock %}{% block crumb %}Billing &amp; plan{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Billing &amp; plan</h1>
+<p class="sub">Current: <b>{{ current.plan.name }}</b>
+<span class="badge {% if current.status == 'active' %}ok{% elif current.status == 'past_due' %}bad{% else %}grey{% endif %}">{{ current.status }}</span>
+provider {{ current.provider }}
+{% if current.current_period_end %} · current period ends {{ current.current_period_end|date:"Y-m-d" }}{% endif %}
+· Storage {{ storage_used|filesizeformat }} · Scheduled this month {{ scheduled_month }}</p></div>
+
+{% if current.cancel_at_period_end %}<div class="alert warn" role="alert">Your subscription is set to cancel at the end of the current period{% if current.current_period_end %} ({{ current.current_period_end|date:"Y-m-d" }}){% endif %}. You keep your plan until then.</div>{% endif %}
+{% if current.status == "past_due" %}<div class="alert bad" role="alert"><b>Payment failed</b> — your subscription is past due. Please update your payment method via “Manage billing” to keep your plan.</div>{% endif %}
+{% if not stripe_configured %}<div class="alert warn" role="alert">Stripe is not configured yet on this server, so paid checkout is unavailable. An admin must set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET (see README “Stripe billing”) to enable subscriptions.</div>{% endif %}
+{% if has_stripe_customer and stripe_configured %}
+<section class="card"><div class="row">
+<form method="post" action="{% url 'billing_portal' %}">{% csrf_token %}
+<button class="btn">Manage billing</button></form>
+<span class="muted small">Update payment method, switch plans, or cancel via Stripe's secure portal.</span>
+</div></section>
+{% endif %}
+
+<div class="pricing" style="margin:10px 0 0;padding:0;max-width:none" aria-label="Plans">
+{% for p in plans %}
+<div class="plan-card{% if p.id == current.plan.id %} featured{% endif %}">
+  {% if p.id == current.plan.id %}<span class="badge ok" style="position:absolute;top:18px;right:18px">Current plan</span>{% endif %}
+  <h3>{{ p.name }}</h3>
+  <div class="price">${% widthratio p.price_cents 100 1 %}<span class="muted small">/mo</span></div>
+  <ul>
+    <li>{{ p.max_connected_accounts }} connected accounts</li>
+    <li>{{ p.max_scheduled_per_month }} scheduled posts / month</li>
+    <li>{{ p.max_storage_bytes|filesizeformat }} storage</li>
+    <li>Bulk scheduling: {{ p.bulk_scheduling|yesno }}</li>
+    <li>Recurring queues: {{ p.recurring_queues|yesno }}</li>
+    <li>Analytics: {{ p.analytics|yesno }}</li>
+    <li>{{ p.max_workspaces }} workspace(s)</li>
+  </ul>
+  <div style="margin-top:20px">
+  {% if p.id == current.plan.id %}<span class="badge ok">Current plan</span>
+  {% elif p.price_cents > 0 and stripe_configured and not has_live_subscription %}
+  <form method="post" action="{% url 'billing_checkout' p.slug %}">{% csrf_token %}
+  <button class="btn block">{% if current.plan.price_cents > 0 %}Upgrade{% else %}Subscribe{% endif %} to {{ p.name }}</button></form>
+  {% elif has_live_subscription %}
+  <form method="post" action="{% url 'billing_portal' %}">{% csrf_token %}
+  <button class="btn ghost block">Change to {{ p.name }} in portal</button></form>
+  {% elif p.price_cents == 0 %}<span class="muted small">Free forever — no card required.</span>
+  {% else %}<span class="muted small">Checkout unavailable until Stripe is configured.</span>{% endif %}
+  </div>
+</div>
+{% endfor %}
+</div>
+
+{% if dev_mode %}
+<section class="card" style="margin-top:16px" aria-label="Dev billing">
+<p><span class="badge warn">Dev/admin mode only: switching below takes no payment and bypasses Stripe. Disable BILLING_DEV_MODE in production.</span></p>
+<div class="row">{% for p in plans %}{% if p.id != current.plan.id %}
+<form method="post" action="{% url 'billing_switch' p.slug %}">{% csrf_token %}
+<button class="btn ghost">[dev/admin] Switch to {{ p.name }}</button></form>
+{% endif %}{% endfor %}</div></section>
+{% endif %}
+{% endblock %}

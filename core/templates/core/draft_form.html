@@ -1,0 +1,13 @@
+{% extends 'core/base.html' %}{% block title %}{% if draft %}Edit{% else %}New{% endif %} draft — PostQueue{% endblock %}{% block crumb %}Media library{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if draft %}Edit{% else %}New{% endif %} draft</h1>
+<p class="sub">Add media, a caption and hashtags. You can tailor captions per platform when scheduling.</p></div>
+<section class="card" style="max-width:760px" aria-label="Draft form">
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
+<div class="row"><button class="btn">Save draft</button>
+<a class="btn ghost" href="{% url 'media' %}">Back to library</a></div></form>
+{% if draft %}<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<form method="post" action="{% url 'draft_delete' draft.id %}" data-confirm="Delete this draft permanently?">{% csrf_token %}
+<button class="btn danger">Delete draft</button></form>{% endif %}
+</section>
+{% endblock %}

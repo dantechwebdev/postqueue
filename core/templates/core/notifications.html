@@ -1,0 +1,19 @@
+{% extends 'core/base.html' %}{% block title %}Notifications — PostQueue{% endblock %}{% block crumb %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head row"><div><h1>Notifications</h1>
+<p class="sub">Publishing results and anything that needs your attention.</p></div>
+<span class="spacer"></span>
+<form method="post">{% csrf_token %}<button class="btn ghost">Mark all read</button></form></div>
+
+{% for n in notifications %}
+<article class="card" style="margin-bottom:12px">
+  <div class="row"><b>{{ n.title }}</b>
+  <span class="badge {% if n.level == 'error' %}bad{% elif n.level == 'warning' %}warn{% elif n.level == 'success' %}ok{% else %}info{% endif %}">{{ n.level }}</span>
+  {% if not n.is_read %}<span class="badge warn">new</span>{% endif %}
+  <span class="spacer"></span><span class="muted small">{{ n.created_at }}</span></div>
+  <p style="margin:8px 0 0">{{ n.body }}</p>
+  {% if n.link %}<p style="margin:8px 0 0"><a href="{{ n.link }}">Open →</a></p>{% endif %}
+</article>
+{% empty %}<section class="card"><div class="empty"><div class="big" aria-hidden="true">🔔</div>
+<h3>No notifications</h3><p>You're all caught up.</p></div></section>{% endfor %}
+{% endblock %}

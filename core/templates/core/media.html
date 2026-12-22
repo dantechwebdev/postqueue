@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}{% block title %}Media library — PostQueue{% endblock %}{% block crumb %}Media library{% endblock %}
+{% block content %}
+<div class="page-head row"><div><h1>Media library</h1>
+<p class="sub">Storage {{ storage_used|filesizeformat }} of {{ plan.max_storage_bytes|filesizeformat }}</p></div>
+<span class="spacer"></span><a class="btn" href="{% url 'draft_create' %}">＋ Upload draft</a></div>
+<div class="meter" style="max-width:420px;margin-bottom:20px" role="progressbar" aria-label="Storage used">
+<i style="width:{% widthratio storage_used plan.max_storage_bytes 100 %}%"></i></div>
+
+<form method="get" class="toolbar" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search drafts…" aria-label="Search drafts">
+  <select name="kind" aria-label="Filter by kind"><option value="">All kinds</option>
+  <option value="video" {% if kind == 'video' %}selected{% endif %}>Video</option>
+  <option value="image" {% if kind == 'image' %}selected{% endif %}>Image</option>
+  <option value="text" {% if kind == 'text' %}selected{% endif %}>Text</option></select>
+  <button class="btn ghost">Filter</button>
+</form>
+
+<form method="get" action="{% url 'bulk_schedule' %}">
+<section class="card" aria-label="Drafts"><div class="table-wrap"><table>
+<thead><tr><th scope="col"><input type="checkbox" data-select-all="draft_ids" aria-label="Select all drafts"></th>
+<th scope="col">Preview</th><th scope="col">Draft</th><th scope="col">Kind</th><th scope="col">Size</th><th scope="col"></th></tr></thead>
+<tbody>
+{% for d in drafts %}<tr>
+<td><input type="checkbox" name="draft_ids" value="{{ d.id }}" aria-label="Select {{ d.title }}"></td>
+<td>{% if d.kind == 'image' and d.file %}<img class="thumb" src="{% url 'draft_file' d.id %}" alt="">
+{% elif d.kind == 'video' and d.file %}<video class="thumb" src="{% url 'draft_file' d.id %}" muted preload="metadata"></video>
+{% else %}<span class="thumb text" aria-hidden="true">Aa</span>{% endif %}</td>
+<td><b>{{ d.title }}</b><br><span class="muted small">{{ d.caption|truncatechars:90 }} {{ d.hashtags }}</span></td>
+<td><span class="badge grey">{{ d.kind }}</span></td><td>{{ d.size_bytes|filesizeformat }}</td>
+<td><a class="btn ghost sm" href="{% url 'draft_edit' d.id %}">Edit</a></td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty"><div class="big" aria-hidden="true">🎬</div>
+<h3>No drafts yet</h3><p>Upload your first video, image or text draft to get started.</p>
+<a class="btn" href="{% url 'draft_create' %}">Upload draft</a></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% if drafts %}<p style="margin-top:16px"><button class="btn">Bulk schedule selected →</button></p>{% endif %}
+</section></form>
+{% endblock %}

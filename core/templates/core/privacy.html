@@ -1,0 +1,87 @@
+{% extends 'core/base.html' %}{% block title %}Privacy Policy — PostQueue{% endblock %}{% block content %}<article class="legal card" style="padding:34px">
+<h1>Privacy Policy</h1>
+<p class="muted">Last updated: {{updated}} · {{entity}} ("PostQueue", "we")</p>
+
+<h2>What PostQueue is</h2>
+<p>PostQueue is a social media scheduling service. You connect your own social
+media accounts, upload draft videos, images, and text posts, and PostQueue
+publishes them to the accounts you choose, at the times you choose, using each
+platform's official API.</p>
+
+<h2>Data we collect</h2>
+<ul>
+<li><b>Account information:</b> your username, email address, password (stored
+only as a secure hash), display name, and timezone.</li>
+<li><b>Your content:</b> media files, captions, and hashtags you upload, plus
+your publishing schedule and publishing history (what was posted, where, when,
+and the resulting platform post IDs/URLs).</li>
+<li><b>Social account connection data:</b> when you connect a social account
+via the platform's official OAuth flow, we store the account ID, handle/name,
+granted permissions, and the OAuth access/refresh tokens. Tokens are encrypted
+at rest. <b>We never ask for, see, or store your social media passwords.</b></li>
+<li><b>Billing data:</b> if you subscribe to a paid plan, payment is processed
+by Stripe. We store your plan, subscription status, and Stripe customer/
+subscription IDs. We never see or store your card number.</li>
+<li><b>Technical data:</b> basic logs and an audit trail of sensitive actions
+(sign-ins, account connections, scheduling, publishing, billing) used for
+security and troubleshooting.</li>
+</ul>
+
+<h2>How we use it, per platform permission</h2>
+<ul>
+<li><b>Facebook Pages</b> (<i>pages_show_list</i>, <i>pages_read_engagement</i>,
+<i>pages_read_user_content</i>): to list the Pages you manage so you can choose
+which Page to publish to, and to confirm the Page and its content.</li>
+<li><b>Facebook publishing</b> (<i>pages_manage_posts</i>): to publish the posts
+you schedule to the Page you selected, and nothing else.</li>
+<li><b>Instagram</b> (<i>instagram_basic</i>, <i>pages_read_engagement</i>,
+<i>pages_read_user_content</i>, <i>pages_show_list</i>): to identify the
+Instagram Business/Creator account linked to your Page so you can select it.</li>
+<li><b>Instagram publishing</b> (<i>instagram_content_publish</i>): to publish
+the photos/Reels you schedule to the Instagram account you selected.</li>
+<li><b>TikTok</b> (<i>user.info.basic</i>): to show which TikTok account is
+connected. (<i>video.publish</i> / <i>video.upload</i>): to publish the videos
+you schedule, with the privacy, interaction, and disclosure settings you
+choose for each post.</li>
+<li><b>YouTube, X, LinkedIn:</b> equivalently — identify the connected account
+and publish only the content you schedule to it.</li>
+</ul>
+<p>We use your data only to provide the service you asked for. We do not sell
+your data, we do not use it for advertising, and we do not post anything you
+did not schedule.</p>
+
+<h2>Sharing</h2>
+<p>Your content and the minimum data needed to publish it are sent to the
+social platform you selected, under that platform's terms. Payment data goes
+to Stripe. We use hosting/infrastructure providers to run the service. We may
+disclose data if required by law.</p>
+
+<h2>Retention and deletion</h2>
+<ul>
+<li>Disconnecting a social account in PostQueue immediately deletes its stored
+tokens.</li>
+<li>Deleting drafts removes the uploaded files.</li>
+<li>You can delete your whole account in Settings; this deletes your
+workspace, drafts, schedule, and stored tokens.</li>
+<li>See our <a href="{% url 'data_deletion' %}">Data Deletion</a> page for how
+to request deletion of data we hold about you, including data obtained from
+Meta or TikTok.</li>
+<li>Audit/billing records may be retained where legally required.</li>
+</ul>
+
+<h2>Your rights</h2>
+<p>You can access, correct, export (by request), or delete your data, and you
+can revoke PostQueue's access at any time from each platform's own app
+settings as well as inside PostQueue. Contact us at
+<a href="mailto:{{support_email}}">{{support_email}}</a>.</p>
+
+<h2>Security</h2>
+<p>Passwords are hashed, OAuth tokens are encrypted at rest, traffic is served
+over HTTPS, workspaces are isolated per user, and uploads are validated and
+stored privately.</p>
+
+<h2>Changes</h2>
+<p>We will update this page when our practices change and note the new date
+above. Questions: <a href="mailto:{{support_email}}">{{support_email}}</a>.</p>
+</article>
+{% endblock %}

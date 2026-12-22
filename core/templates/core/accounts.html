@@ -1,0 +1,36 @@
+{% extends 'core/base.html' %}{% block title %}Social accounts — PostQueue{% endblock %}{% block crumb %}Social accounts{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Social accounts</h1>
+<p class="sub">Official OAuth only — we never ask for your social passwords.</p></div>
+
+{% for row in rows %}
+<section class="card" aria-label="{{ row.adapter.name }}">
+  <div class="row">
+    <span class="platform"><span class="dot {{ row.platform }}" aria-hidden="true">{{ row.platform|first|upper }}</span>
+    <h3 style="margin:0">{{ row.adapter.name }}</h3></span>
+    <span class="badge {% if row.status == 'publishing_enabled' %}ok{% elif row.status == 'not_configured' %}warn{% else %}info{% endif %}">{{ row.status }}</span>
+    <span class="spacer"></span>
+    {% if row.platform == 'mock' %}{% if mock_enabled %}
+      <form class="row" method="post" action="{% url 'mock_connect' %}">{% csrf_token %}
+      <input name="handle" placeholder="handle" style="width:150px" aria-label="Mock handle">
+      <button class="btn teal">Connect mock</button></form>{% endif %}
+    {% elif row.status != 'not_configured' %}<a class="btn" href="{% url 'oauth_start' row.platform %}">Connect via OAuth</a>
+    {% else %}<span class="muted small">Set {{ row.platform|upper }}_CLIENT_ID / _SECRET to enable</span>{% endif %}
+  </div>
+  <p class="muted small" style="margin-top:10px">{{ row.adapter.restrictions }}<br>Scopes: {{ row.adapter.scopes|join:', ' }}</p>
+  {% for a in row.accounts %}
+  <div class="list-row">
+    <b>{{ a.handle|default:a.external_id }}</b>
+    <span class="badge {% if a.status == 'connected' %}ok{% elif a.status == 'disconnected' %}grey{% else %}warn{% endif %}">{{ a.status }}</span>
+    {% if a.token_expires_at %}<span class="muted small">token expires {{ a.token_expires_at }}</span>{% endif %}
+    <span class="spacer"></span>
+    {% if a.status != 'disconnected' %}
+      {% if row.platform != 'mock' %}<a class="btn ghost sm" href="{% url 'oauth_start' row.platform %}">Reauthorize</a>{% endif %}
+      <form class="inline" method="post" action="{% url 'account_disconnect' a.id %}" data-confirm="Disconnect this account? Stored tokens will be deleted.">{% csrf_token %}
+      <button class="btn ghost sm">Disconnect</button></form>
+    {% endif %}
+  </div>
+  {% empty %}<p class="muted small" style="margin:0">No account connected.</p>{% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

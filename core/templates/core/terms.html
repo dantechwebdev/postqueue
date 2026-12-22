@@ -1,0 +1,61 @@
+{% extends 'core/base.html' %}{% block title %}Terms of Service — PostQueue{% endblock %}{% block content %}<article class="legal card" style="padding:34px">
+<h1>Terms of Service</h1>
+<p class="muted">Last updated: {{updated}} · {{entity}} ("PostQueue", "we")</p>
+
+<h2>The service</h2>
+<p>PostQueue lets you connect social media accounts you own or manage, upload
+draft content, and schedule it for automatic publishing through each
+platform's official API. Features and limits depend on your plan.</p>
+
+<h2>Your account</h2>
+<p>You are responsible for your login credentials and for everything published
+through your workspace. Only connect accounts you own or are authorized to
+manage. Notify us at <a href="mailto:{{support_email}}">{{support_email}}</a>
+if you suspect unauthorized use.</p>
+
+<h2>Your content</h2>
+<p>You own your content. You grant us the limited licence needed to store it
+and publish it to the accounts and times you select. You are responsible for
+having the rights to everything you upload and publish, including music and
+other third-party material.</p>
+
+<h2>Acceptable use</h2>
+<ul>
+<li>Comply with each platform's terms and policies (Meta, TikTok, YouTube, X,
+LinkedIn), including rules on branded/commercial content disclosure.</li>
+<li>No spam, inauthentic engagement, impersonation, or deceptive behaviour.</li>
+<li>No illegal, infringing, harassing, or harmful content.</li>
+<li>No attempts to bypass platform access controls, rate limits, or review
+requirements, and no connecting accounts you do not control.</li>
+<li>Publishing is subject to each platform's approval and availability; a
+platform may restrict or remove content or access under its own rules.</li>
+</ul>
+
+<h2>Subscriptions and billing</h2>
+<p>Paid plans are billed through Stripe on a recurring basis until cancelled.
+You can change or cancel your plan in the billing portal; cancellation takes
+effect at the end of the paid period. Plan limits (connected accounts,
+scheduled posts, storage) are shown on the billing page. Fees are
+non-refundable except where required by law.</p>
+
+<h2>Availability</h2>
+<p>We work to publish on schedule but do not guarantee that any platform will
+accept or display a post, or that the service will be uninterrupted. Failed
+posts are shown in your dashboard with the reason where the platform provides
+one.</p>
+
+<h2>Termination</h2>
+<p>You may delete your account at any time in Settings. We may suspend or
+terminate accounts that violate these terms or platform policies.</p>
+
+<h2>Liability</h2>
+<p>To the extent permitted by law, PostQueue is provided "as is" and our
+liability is limited to the fees you paid in the three months before the
+claim.</p>
+
+<h2>Contact</h2>
+<p><a href="mailto:{{support_email}}">{{support_email}}</a> ·
+See also our <a href="{% url 'privacy' %}">Privacy Policy</a> and
+<a href="{% url 'data_deletion' %}">Data Deletion</a> page.</p>
+</article>
+{% endblock %}

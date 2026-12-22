@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}{% block title %}Choose account — PostQueue{% endblock %}{% block crumb %}Social accounts{% endblock %}
+{% block content %}
+<div class="page-head">
+<h1>{% if platform == 'instagram' %}Choose your Instagram account{% else %}Choose your Facebook Page{% endif %}</h1>
+{% if platform == 'instagram' %}
+<p class="sub">PostQueue publishes to an Instagram Business/Creator account that is
+linked to a Facebook Page you manage. Choose the Page whose linked Instagram
+account you want to connect. Only the account you choose is connected.</p>
+{% else %}
+<p class="sub">PostQueue publishes to a Facebook Page you manage — never to your
+personal profile. Choose the Page to connect. Only the Page you choose is connected.</p>
+{% endif %}</div>
+
+<section class="card" style="max-width:680px" aria-label="Choose account">
+{% if pages %}
+<form method="post">{% csrf_token %}
+{% for pg in pages %}
+<label class="check">
+<input type="radio" name="page_id" value="{{ pg.page_id }}" required>
+<span><span class="t">{{ pg.page_name }}</span>
+{% if platform == 'instagram' %}
+  {% if pg.ig_id %}<span class="d">Instagram <b>@{{ pg.ig_username }}</b></span>
+  {% else %}<span class="d"><span class="badge warn">no Instagram account linked</span>
+  <span class="muted">no Instagram Business/Creator account linked</span></span>{% endif %}
+{% endif %}</span></label>
+{% endfor %}
+<button class="btn">Connect selected {% if platform == 'instagram' %}Instagram account{% else %}Page{% endif %}</button>
+</form>
+{% if platform == 'instagram' %}
+<p class="muted small" style="margin-top:14px">No Instagram account listed? Switch your Instagram to a
+Business/Creator account, then link it to your Facebook Page
+(Page Settings → Linked accounts → Instagram), and reconnect.</p>
+{% endif %}
+{% else %}
+<div class="empty"><div class="big" aria-hidden="true">📄</div>
+<h3>No Facebook Pages found</h3>
+<p>PostQueue publishes to Pages, so you need a Facebook Page that you manage{% if platform == 'instagram' %}, with an Instagram
+Business/Creator account linked to it{% endif %}. Create or get admin access to a
+Page, make sure you grant PostQueue access to it during Facebook Login, then reconnect.</p>
+<p><a class="btn" href="{% url 'oauth_start' platform %}">Reconnect</a>
+<a class="btn ghost" href="{% url 'accounts' %}">Back to accounts</a></p></div>
+{% endif %}
+</section>
+{% endblock %}
