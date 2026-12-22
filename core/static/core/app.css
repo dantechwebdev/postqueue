@@ -458,3 +458,21 @@ tbody tr:hover{background:color-mix(in srgb,var(--brand-soft) 42%,var(--surface)
   .public-messages{padding:0 14px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Social identity marks: recognizable vector glyphs, consistent optical sizing. */
+.platform-mark{width:28px;height:28px;flex:0 0 28px;display:inline-grid;place-items:center;
+  border-radius:9px;color:#fff;background:#64748b;vertical-align:middle}
+.platform-mark .brand-icon{width:16px;height:16px;display:block}
+.platform-mark.tiktok{background:#111}
+.platform-mark.facebook{background:#1877f2}
+.platform-mark.instagram{background:linear-gradient(145deg,#f9ce34,#ee2a7b 55%,#6228d7)}
+.platform-mark.youtube{background:#ff0033}
+.platform-mark.x{background:#111}
+.platform-mark.linkedin{background:#0a66c2}
+.platform-mark.mock{background:#159c83}
+.platform-mark .brand-letter{font-size:11px;font-weight:800}
+.platform-strip .platform-mark{width:25px;height:25px;flex-basis:25px;border-radius:8px}
+.platform-strip .platform-mark .brand-icon{width:14px;height:14px}
+.feature .ic .icon{width:21px;height:21px}
+.empty .big .icon{width:24px;height:24px}
