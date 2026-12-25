@@ -1,0 +1,104 @@
+# PostQueue on Render: web + background worker + Postgres.
+# After first deploy, set the sync:false values in the Render dashboard:
+# DJANGO_ALLOWED_HOSTS and SITE_URL to your real domain, EMAIL_HOST /
+# DEFAULT_FROM_EMAIL for verification mail, and any platform/Stripe keys
+# you have. TOKEN_ENCRYPTION_KEY must be a Fernet key:
+#   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+# Media on Render's ephemeral disk is lost on redeploy — configure object
+# storage (MEDIA_STORAGE_BACKEND + PUBLIC_MEDIA_BASE_URL) before real use.
+services:
+  - type: web
+    name: postqueue-web
+    runtime: docker
+    plan: starter
+    healthCheckPath: /
+    dockerCommand: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 120"
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      - key: SITE_URL
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: postqueue-db
+          property: connectionString
+      - key: MOCK_PUBLISHING
+        value: "false"
+      - key: BILLING_DEV_MODE
+        value: "false"
+      - key: SECURE_SSL_REDIRECT
+        value: "true"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: CSRF_COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: EMAIL_USE_TLS
+        value: "true"
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_STARTER
+        sync: false
+      - key: STRIPE_PRICE_PROFESSIONAL
+        sync: false
+
+  - type: worker
+    name: postqueue-worker
+    runtime: docker
+    plan: starter
+    dockerCommand: python manage.py run_worker --poll-seconds 30
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        fromService:
+          name: postqueue-web
+          type: web
+          envVarKey: DJANGO_SECRET_KEY
+      - key: TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      - key: SITE_URL
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: postqueue-db
+          property: connectionString
+      - key: MOCK_PUBLISHING
+        value: "false"
+      - key: BILLING_DEV_MODE
+        value: "false"
+
+databases:
+  - name: postqueue-db
+    plan: basic-256mb
+    databaseName: postqueue
+    user: postqueue
